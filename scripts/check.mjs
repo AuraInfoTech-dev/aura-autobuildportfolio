@@ -34,11 +34,14 @@ const noShift = async (page, label) => {
   const { cls, shifts } = await page.evaluate(() => ({ cls: window.__cls, shifts: window.__shifts }));
   report.ok(steady(cls), `${label}: layout shift ${cls.toFixed(5)}`, shifts.slice(0, 6));
 };
-const whole = async (page, label) => {
+const whole = async (page, label, scope = 'hero') => {
   await page.waitForTimeout(600); // let the last transition finish
-  const bad = await page.evaluate(audit);
+  const bad = await page.evaluate(audit, scope);
   report.ok(bad.length === 0, `${label}: nothing left unbuilt`, bad.slice(0, 8));
 };
+
+const scrollTo = (page, id, at = 0.3) =>
+  page.evaluate(([name, fraction]) => window.scrollTo(0, document.getElementById(name).getBoundingClientRect().top + scrollY - innerHeight * fraction), [id, at]);
 
 const SUITES = {
   async hero() {
@@ -401,6 +404,243 @@ const SUITES = {
     const stilled = await flip.page.evaluate(() => ({ agents: document.querySelectorAll('#agents').length, classes: document.documentElement.className }));
     report.ok(stilled.agents === 0 && /is-static/.test(stilled.classes), 'asking for less motion removes the agents', stilled);
     await flip.close();
+  },
+
+  async sections() {
+    report.section('Sections build as they scroll into view (1440 × 900)');
+    const { page, context, close } = await visit('sections');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: server.url });
+    await untilState(page, 'idle');
+    await page.waitForTimeout(1300); // the hero drops its own bookkeeping
+
+    const start = await page.evaluate(() => ({
+      html: document.documentElement.classList.contains('is-unbuilt'),
+      states: window.__noor.minis.state.map((s) => s.state),
+      scoped: document.querySelector('#about').classList.contains('is-unbuilt'),
+      facts: getComputedStyle(document.querySelector('[data-b="about-facts"]')).opacity,
+      quote: !!CSS.highlights.get('unbuilt')?.size,
+    }));
+    report.ok(!start.html, 'the hero has let go of the page', start);
+    report.ok(start.states.length === 7 && start.states.every((x) => x === 'armed'), 'seven sections wait for their turn', start.states);
+    report.ok(start.scoped && start.facts === '0' && start.quote, 'a section is still unbuilt after the hero is done', start);
+
+    const names = ['about', 'flagships', 'architecture', 'lab', 'timeline', 'stack', 'contact'];
+    for (const name of names) {
+      await scrollTo(page, name);
+      await page.waitForFunction((n) => window.__noor.minis.state.find((s) => s.name === n).state === 'done', name, { timeout: 8000, polling: 50 });
+      const made = await page.evaluate((n) => window.__noor.minis.history.find((h) => h.name === n), name);
+      report.ok(made && made.ms <= 1500 && made.agents.length <= 2, `${name}: built in ${made?.ms} ms by ${made?.agents.join(' + ')}`, made);
+      await whole(page, `#${name}`, `#${name}`);
+    }
+    await page.waitForTimeout(500);
+    await whole(page, 'the whole page', 'all');
+    const size = await page.evaluate(sizes);
+    report.ok(size.overlay === size.scroll && size.wide <= size.viewport, `agent layer and width are right (${size.overlay} px)`, size);
+    const marks = await page.evaluate(() => [...document.querySelectorAll('[data-size]')].map((n) => n.textContent));
+    report.ok(marks.length === 7 && marks.every((t) => /^\d+ × \d+$/.test(t)), `frame labels show their size (${marks[0]})`, marks);
+    await noShift(page, 'scrolling through every section');
+
+    report.section('Section effects');
+    await scrollTo(page, 'flagships', 0.15);
+    await page.waitForTimeout(500);
+    report.ok((await page.getAttribute('#nav-flagships', 'aria-current')) === 'location', 'the nav marks the section you are in');
+    const row = await page.$eval('[data-project="relaylab-takeover"]', (n) => n.getBoundingClientRect().toJSON());
+    await page.mouse.move(row.left + 400, row.top + 60, { steps: 4 });
+    await page.waitForTimeout(500);
+    const hovered = await page.evaluate(() => ({ on: document.querySelector('.preview')?.classList.contains('is-on'), nodes: document.querySelectorAll('.preview svg text').length, text: document.querySelector('.preview svg')?.textContent }));
+    report.ok(hovered.on && hovered.nodes >= 5 && /Cart/.test(hovered.text), 'hovering a row shows its diagram', hovered);
+    await page.mouse.move(row.left + 400, 20, { steps: 4 });
+    await page.waitForTimeout(400);
+    report.ok(!(await page.evaluate(() => document.querySelector('.preview').classList.contains('is-on'))), 'and it goes away again');
+    await page.focus('[data-project="quorum"]');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(400);
+    report.ok(await page.evaluate(() => document.querySelector('.preview').classList.contains('is-on')), 'tabbing to a row shows it too');
+    await page.evaluate(() => document.activeElement.blur());
+
+    await scrollTo(page, 'architecture', 0.12);
+    await page.waitForTimeout(700);
+    const packets = async () => page.evaluate(() => [...document.querySelectorAll('.packets circle')].map((c) => c.getAttribute('cx')).join());
+    const before = await packets();
+    await page.waitForTimeout(350);
+    const after = await packets();
+    report.ok(before !== after && before.split(',').length >= 9, `packets are travelling (${before.split(',').length})`);
+    await page.hover('#node-planner');
+    await page.waitForTimeout(350);
+    const lit = await page.evaluate(() => ({
+      focus: document.querySelector('.arch').classList.contains('has-focus'),
+      edges: document.querySelectorAll('.edge.is-hot').length,
+      tip: document.querySelector('.arch__tip').classList.contains('is-on') && document.querySelector('.arch__tip b').textContent,
+    }));
+    report.ok(lit.focus && lit.edges === 4 && lit.tip === 'Planner', 'pointing at a part lights its four connections and names it', lit);
+    await page.mouse.move(5, 5);
+    await page.click('.arch__item[data-node="tools"]');
+    report.ok((await page.getAttribute('.arch__item[data-node="tools"]', 'aria-pressed')) === 'true', 'a part can be pinned from the list');
+    await page.click('.arch__item[data-node="tools"]');
+
+    await scrollTo(page, 'lab', 0.1);
+    await page.waitForFunction(() => document.querySelector('[data-state]').textContent === 'finished' && document.querySelectorAll('.term__line.is-in').length === 9, null, { timeout: 8000 });
+    report.ok(true, 'the terminal streamed its nine lines');
+    await page.click('[data-again]');
+    await page.waitForFunction(() => document.querySelector('[data-state]').textContent === 'running', null, { timeout: 2000 });
+    const typing = await page.evaluate(() => ({ lines: document.querySelectorAll('.term__line.is-in').length, disabled: document.querySelector('[data-again]').disabled }));
+    report.ok(typing.lines < 9 && typing.disabled, 'Run again starts over and waits for itself', typing);
+    await page.waitForFunction(() => document.querySelector('[data-state]').textContent === 'finished' && document.querySelectorAll('.term__line.is-in').length === 9, null, { timeout: 9000 });
+    report.ok(true, 'and finishes again');
+
+    await scrollTo(page, 'timeline', 0.1);
+    await page.waitForTimeout(600);
+    const every = await page.evaluate(() => document.querySelectorAll('.tl__item.is-in').length);
+    report.ok(every === 9, 'entries stay once the line has passed them', every);
+
+    await scrollTo(page, 'stack', 0.2);
+    await page.waitForTimeout(400);
+    report.ok(!(await page.evaluate(() => document.querySelector('.marquee').classList.contains('is-paused'))), 'the marquee runs while visible');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+    report.ok(await page.evaluate(() => document.querySelector('.marquee').classList.contains('is-paused')), 'and stops when it is not');
+
+    await scrollTo(page, 'contact', 0.05);
+    await page.waitForTimeout(500);
+    await page.click('.mail');
+    await page.waitForTimeout(250);
+    const copied = await page.evaluate(async () => ({ toast: document.getElementById('toast').textContent, on: document.getElementById('toast').classList.contains('is-on'), clip: await navigator.clipboard.readText(), hint: document.querySelector('.mail__hint').textContent }));
+    report.ok(copied.on && copied.clip === 'noor@haddad.systems' && copied.hint === 'Copied' && /Copied noor@haddad.systems/.test(copied.toast), 'copying the address works and says so', copied);
+    await page.click('.form [type=submit]');
+    const flagged = await page.evaluate(() => ({ errors: ['name', 'email', 'message'].map((n) => document.getElementById(`err-${n}`).textContent.length > 0), focus: document.activeElement.id, invalid: document.querySelectorAll('.form [aria-invalid]').length }));
+    report.ok(flagged.errors.every(Boolean) && flagged.focus === 'contact-name' && flagged.invalid === 3, 'an empty form names every problem and focuses the first', flagged);
+    await page.fill('#contact-name', 'Sam Okafor');
+    await page.fill('#contact-email', 'sam@example');
+    await page.fill('#contact-message', 'We have a nightly pipeline that fails twice a week.');
+    await page.click('.form [type=submit]');
+    report.ok((await page.evaluate(() => document.activeElement.id)) === 'contact-email', 'a half-valid address is caught');
+    await page.fill('#contact-email', 'sam@example.com');
+    await page.click('.form [type=submit]');
+    await page.waitForTimeout(450);
+    const sent = await page.evaluate(() => ({ is: document.querySelector('.form').classList.contains('is-sent'), shown: getComputedStyle(document.querySelector('.form__done')).opacity, name: document.querySelector('[data-name]').textContent, inert: document.querySelector('.form .field').inert, said: document.getElementById('announce').textContent, requests: performance.getEntriesByType('resource').filter((r) => r.initiatorType === 'fetch' || r.initiatorType === 'xmlhttprequest').length }));
+    report.ok(sent.is && sent.shown === '1' && sent.name === 'Sam' && sent.inert && /Nothing was sent/.test(sent.said) && sent.requests === 0, 'a valid form shows the thank-you and sends nothing', sent);
+    await page.click('[data-reset]');
+    report.ok(!(await page.evaluate(() => document.querySelector('.form').classList.contains('is-sent'))) && (await page.evaluate(() => document.activeElement.id)) === 'contact-name', 'Write another resets the form');
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(1500);
+    const foot = await page.evaluate(() => ({ built: document.getElementById('foot-built').textContent, clock: document.getElementById('clock').textContent }));
+    await page.waitForTimeout(1200);
+    const clock2 = await page.evaluate(() => document.getElementById('clock').textContent);
+    report.ok(/^Built by 5 agents in \d+\.\ds$/.test(foot.built), `footer reads "${foot.built}"`, foot);
+    report.ok(/^\d\d:\d\d:\d\d [A-Z]{2,4}$/.test(foot.clock) && clock2 !== foot.clock, `the Toronto clock ticks (${foot.clock})`, [foot.clock, clock2]);
+
+    report.section('Replay rebuilds the sections too');
+    await page.evaluate(() => window.__noor.replay());
+    await untilState(page, 'idle');
+    await page.waitForTimeout(1300);
+    const again = await page.evaluate(() => ({ states: window.__noor.minis.state.map((s) => s.state), scoped: document.querySelector('#flagships').classList.contains('is-unbuilt') }));
+    report.ok(again.states.every((x) => x === 'armed') && again.scoped, 'every section is waiting again', again);
+    await scrollTo(page, 'flagships');
+    await page.waitForFunction(() => window.__noor.minis.state.find((s) => s.name === 'flagships').state === 'done', null, { timeout: 8000 });
+    await whole(page, 'a rebuilt section', '#flagships');
+    await close();
+  },
+
+  async entry() {
+    report.section('Arriving part-way down, and by keyboard');
+    for (const [hash, id] of [['#contact', 'contact'], ['#timeline', 'timeline']]) {
+      const { page, close } = await visit(`entry ${hash}`, DESKTOP, { path: `/?debug${hash}` });
+      await page.waitForLoadState('domcontentloaded');
+      const first = await page.evaluate((i) => ({ scrolled: scrollY > 0, el: getComputedStyle(document.getElementById(i)).opacity }), id);
+      await untilState(page, 'idle');
+      await page.waitForTimeout(1300);
+      const state = await page.evaluate((i) => ({ states: window.__noor.minis.state, armed: document.querySelector(`#${i}`).classList.contains('is-unbuilt'), y: scrollY }), id);
+      const above = state.states.slice(0, state.states.findIndex((s) => s.name === id) + 1);
+      report.ok(state.y > 400 && above.every((s) => s.state === 'idle'), `${hash}: the section and everything above it is simply there`, state);
+      report.ok(!state.armed, `${hash}: nothing in view is left unbuilt`);
+      await whole(page, `${hash} in view`, `#${id}`);
+      await noShift(page, `${hash} load`);
+      report.ok(first.el === '1', `${hash}: nothing flashes in before the page settles`, first);
+      await close();
+    }
+
+    {
+      const { page, close } = await visit('entry focus');
+      await untilState(page, 'idle');
+      await page.waitForTimeout(1300);
+      await page.focus('[data-project="quorum"]');
+      await page.waitForTimeout(400);
+      const got = await page.evaluate(() => ({ armed: document.querySelector('#flagships').classList.contains('is-unbuilt'), row: getComputedStyle(document.querySelector('[data-project="quorum"]')).opacity, list: getComputedStyle(document.querySelector('#flag-list')).opacity }));
+      report.ok(!got.armed && got.row === '1' && got.list === '1', 'focusing something in a waiting section builds it at once', got);
+      await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
+      await page.click('#nav-lab');
+      await page.waitForFunction(() => window.__noor.minis.history.some((h) => h.name === 'lab'), null, { timeout: 9000 });
+      report.ok(true, 'a nav link still gets the show on arrival');
+      await close();
+    }
+
+    {
+      const { page, close } = await visit('entry timeline');
+      await untilState(page, 'idle');
+      await page.waitForTimeout(1300);
+      await scrollTo(page, 'timeline', 0.45);
+      await page.waitForTimeout(1200);
+      const midway = await page.evaluate(() => ({ shown: document.querySelectorAll('.tl__item.is-in').length, fill: document.querySelector('.tl__axis i').style.transform }));
+      await page.evaluate(() => window.scrollTo(0, document.querySelector('.tl').getBoundingClientRect().bottom + scrollY - innerHeight * 0.5));
+      await page.waitForTimeout(1200);
+      const end = await page.evaluate(() => ({ shown: document.querySelectorAll('.tl__item.is-in').length, fill: document.querySelector('.tl__axis i').style.transform }));
+      report.ok(midway.shown >= 1 && midway.shown < 9 && end.shown === 9 && /scaleY\(1/.test(end.fill), `the timeline fills as you scroll (${midway.shown} → ${end.shown} entries)`, { midway, end });
+      await close();
+    }
+
+    report.section('Sections on a phone');
+    const { page, close } = await visit('entry phone', PHONE);
+    await untilState(page, 'idle');
+    await scrollTo(page, 'lab', 0.1);
+    await page.waitForFunction(() => document.querySelector('[data-state]').textContent === 'finished' && document.querySelectorAll('.term__line.is-in').length === 9, null, { timeout: 12000 });
+    report.ok(true, 'phone: the terminal runs once it is on screen');
+    for (const name of ['about', 'architecture', 'contact']) {
+      await scrollTo(page, name, 0.15);
+      await page.waitForFunction((n) => window.__noor.minis.state.find((s) => s.name === n).state === 'done', name, { timeout: 12000, polling: 50 });
+      const made = await page.evaluate((n) => window.__noor.minis.history.find((h) => h.name === n), name);
+      report.ok(made && made.ms <= 1500 && made.agents.every((a) => ['scout', 'forge', 'pixel'].includes(a)), `${name}: ${made?.ms} ms by ${made?.agents.join(' + ')}`, made);
+      await whole(page, `phone #${name}`, `#${name}`);
+    }
+    const big = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth, overlay: document.getElementById('agents').offsetHeight, scroll: document.documentElement.scrollHeight }));
+    report.ok(big.wide <= 390 && big.overlay === big.scroll, 'no sideways scroll, agent layer fits', big);
+    const out = await page.evaluate(clipped, 'all');
+    report.ok(out.length === 0, 'nothing pokes out of the sides on a phone', out);
+    await noShift(page, 'phone sections');
+    await close();
+  },
+
+  async static() {
+    report.section('Sections without agents');
+    const { page, close } = await visit('static reduced', { ...DESKTOP, reducedMotion: 'reduce' });
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(900);
+    await whole(page, 'reduced motion, whole page', 'all');
+    const still = await page.evaluate(() => ({
+      armed: document.querySelectorAll('.is-unbuilt').length,
+      run: getComputedStyle(document.querySelector('.marquee__run')).animationName,
+      copy: getComputedStyle(document.querySelectorAll('.marquee__list')[1]).display,
+      again: getComputedStyle(document.querySelector('[data-again]')).display,
+      lines: [...document.querySelectorAll('.term__line')].every((l) => getComputedStyle(l).opacity === '1'),
+      items: [...document.querySelectorAll('.tl__item')].every((l) => getComputedStyle(l).opacity === '1'),
+      overlay: document.querySelectorAll('#agents').length,
+    }));
+    report.ok(still.armed === 0 && still.overlay === 0, 'reduced motion: nothing waits, no agents', still);
+    report.ok(still.run === 'none' && still.copy === 'none', 'reduced motion: the marquee stands still and lists each tool once', still);
+    report.ok(still.again === 'none' && still.lines && still.items, 'reduced motion: the whole run and timeline are simply there', still);
+    await page.click('.mail').catch(() => {});
+    await close();
+
+    const bare = await visit('static no-js', { ...DESKTOP, javaScriptEnabled: false });
+    await bare.page.waitForLoadState('load');
+    await whole(bare.page, 'JavaScript off, whole page', 'all');
+    const text = await bare.page.evaluate(() => document.querySelector('main').innerText);
+    for (const phrase of ['I build the part that keeps running', 'boring at three in the morning', 'Autonomous Core', 'Quorum', 'Five parts, one loop', 'Planner', 'noor run swarm', 'split goal into 14 tasks', '2016', 'Autonomous Core 1.0', 'Rust', 'llama.cpp', 'noor@haddad.systems', 'Phone']) {
+      report.ok(text.includes(phrase), `JavaScript off: reads "${phrase}"`);
+    }
+    report.ok((await bare.page.evaluate(() => [...document.querySelectorAll('.row__diagram')].every((d) => d.querySelector('svg')))) === true, 'JavaScript off: every flagship carries its diagram');
+    await bare.close();
   },
 };
 

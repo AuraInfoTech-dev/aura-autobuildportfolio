@@ -1,0 +1,292 @@
+/* Architecture graph and the lab terminal. */
+
+/* ------------------------------------------------------------ architecture */
+
+.arch {
+  margin-top: 56px;
+}
+.arch__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.arch__stage {
+  position: relative;
+  min-width: 660px;
+  padding: 24px 22px 18px;
+}
+.arch__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.edge path {
+  fill: none;
+  stroke: #4a4a55;
+  stroke-width: 1.7;
+  transition: stroke 0.2s;
+}
+.edge polygon {
+  fill: #4a4a55;
+  transition: fill 0.2s;
+}
+.node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s;
+}
+.node rect {
+  fill: var(--panel-2);
+  stroke: #3a3a44;
+  stroke-width: 1.2;
+  transition: stroke 0.2s;
+}
+.node text {
+  fill: var(--text);
+  font: 600 15px var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.edge {
+  transition: opacity 0.2s;
+}
+.arch.has-focus .edge:not(.is-hot) {
+  opacity: 0.22;
+}
+.arch.has-focus .node:not(.is-hot) {
+  opacity: 0.4;
+}
+.edge.is-hot path {
+  stroke: var(--red);
+}
+.edge.is-hot polygon {
+  fill: var(--red);
+}
+.node.is-hot rect {
+  stroke: var(--red);
+}
+
+.packets circle {
+  fill: #f4f4f6;
+  opacity: 0.92;
+}
+.packets circle.is-hot {
+  fill: var(--red);
+}
+
+.arch__tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  width: 244px;
+  padding: 10px 12px 11px;
+  border: 1px solid #3a3a44;
+  border-radius: var(--radius);
+  background: #1b1b21;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  font: 400 12px/1.5 var(--font-mono);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s;
+}
+.arch__tip.is-on {
+  opacity: 1;
+}
+.arch__tip b {
+  color: var(--red);
+  font-weight: 600;
+}
+.arch__tip span {
+  color: var(--text-soft);
+}
+.arch__tip i {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.arch__legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 var(--gap);
+  margin-top: 8px;
+}
+.arch__item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 0 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.arch__item b {
+  font: 600 13px/1.3 var(--font-mono);
+  transition: color 0.2s;
+}
+.arch__item span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.arch__item:hover b,
+.arch__item:focus-visible b,
+.arch__item[aria-pressed='true'] b {
+  color: var(--red);
+}
+.arch__item[aria-pressed='true'] {
+  border-top-color: var(--red);
+}
+
+/* ---------------------------------------------------------------- terminal */
+
+.lab__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px var(--gap);
+  align-items: start;
+}
+.lab .frame__head {
+  display: block;
+}
+.lab .frame__lede {
+  margin-top: 22px;
+}
+
+.term {
+  margin-top: 30px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #0e0e11;
+  font: 400 13px/1.75 var(--font-mono);
+}
+.term__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.term__dots {
+  display: flex;
+  gap: 6px;
+}
+.term__dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3a3a44;
+}
+.term__title {
+  color: var(--muted);
+  font-size: 12px;
+}
+.term__state {
+  margin-left: auto;
+  min-width: 9ch;
+  color: var(--ok);
+  font-size: 12px;
+  text-align: right;
+}
+.term__state[data-state='running'] {
+  color: #ffd43b;
+}
+.term__state[data-state='ready'] {
+  color: var(--muted);
+}
+.term__again {
+  padding: 7px 11px;
+  border: 1px solid #3a3a44;
+  border-radius: 3px;
+  background: transparent;
+  font: 600 11.5px/1 var(--font-mono);
+  transition: border-color 0.2s;
+}
+.term__again:hover:not(:disabled) {
+  border-color: var(--red);
+}
+.term__again:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.term__body {
+  overflow-x: auto;
+  padding: 18px 20px 22px;
+}
+.term__cmd,
+.term__line {
+  margin: 0;
+  white-space: pre;
+}
+.term__prompt {
+  color: var(--red);
+}
+.term__who {
+  display: inline-block;
+  width: 9ch;
+  color: var(--muted);
+}
+.term__line--done {
+  margin-top: 6px;
+  color: var(--ok);
+}
+.term__line--done .term__who {
+  color: inherit;
+}
+
+/* Streaming: the lines are all there; they just have not been shown yet. */
+.term.is-pending .term__line {
+  opacity: 0;
+}
+.term.is-pending .term__line.is-in {
+  opacity: 1;
+  transition: opacity 0.14s;
+}
+
+@media (max-width: 1000px) {
+  .arch__legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .arch__legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .lab__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .term {
+    margin-top: 28px;
+  }
+}
+@media (max-width: 520px) {
+  .term {
+    font-size: 11px;
+  }
+  .term__body {
+    padding-inline: 14px;
+  }
+  .term__dots {
+    display: none;
+  }
+}
+
+.is-static .term__again {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .term__again {
+    display: none;
+  }
+}

@@ -15,10 +15,15 @@ export const PAINT_PROBES = () => {
   }).observe({ type: 'longtask', buffered: true });
 };
 
-/** Everything still looking unbuilt or half built. Empty means the page is whole. */
-export const audit = () => {
+/**
+ * Everything still looking unbuilt or half built. Empty means it is whole.
+ * scope: 'hero' (nav and hero), 'all' (the page), or a selector for one section.
+ */
+export const audit = (scope = 'hero') => {
   const bad = [];
-  for (const el of document.querySelectorAll('[data-b]')) {
+  const roots = scope === 'hero' ? '.nav-wrap, .hero' : scope === 'all' ? 'body' : scope;
+  const targets = [...document.querySelectorAll(roots)].flatMap((root) => [...root.querySelectorAll('[data-b]')]);
+  for (const el of targets) {
     const id = el.dataset.b;
     const style = getComputedStyle(el);
     if (id === 'frame') {
@@ -35,27 +40,34 @@ export const audit = () => {
     const leftover = [...el.style].filter((p) => !p.startsWith('--'));
     if (leftover.length) bad.push(`${id}: inline ${leftover.join(', ')}`);
   }
-  if (globalThis.CSS?.highlights?.get('unbuilt')?.size) bad.push('some text is still highlighted as untyped');
+  if (scope !== 'hero' && globalThis.CSS?.highlights?.get('unbuilt')?.size && scope === 'all') bad.push('some text is still highlighted as untyped');
+  if (scope === 'hero' && globalThis.CSS?.highlights?.get('unbuilt')?.size) {
+    // Sections further down may still hold their own text back.
+    const held = [...CSS.highlights.get('unbuilt')].filter((r) => r.startContainer.parentElement?.closest('.nav-wrap, .hero'));
+    if (held.length) bad.push('some text is still highlighted as untyped');
+  }
   for (const layer of document.querySelectorAll('[data-wipe]')) {
     if (getComputedStyle(layer).display !== 'none') bad.push('an image cover is still showing');
   }
-  for (const path of document.querySelectorAll('.wm-lines path')) {
+  const dashed = scope === 'hero' ? '.hero .wm-lines path' : scope === 'all' ? '.wm-lines path, .draw-lines path' : `${scope} .draw-lines path`;
+  for (const path of document.querySelectorAll(dashed)) {
     if (getComputedStyle(path).strokeDasharray !== 'none') bad.push('a letter is still dashed');
   }
-  for (const final of document.querySelectorAll('[data-final]')) {
+  const inScope = [...document.querySelectorAll(roots)];
+  for (const final of inScope.flatMap((root) => [...root.querySelectorAll('[data-final]')])) {
     const live = final.parentElement.querySelector('[data-live]').textContent;
     if (live.trim() !== final.textContent.trim()) bad.push(`counter reads ${live}, not ${final.textContent}`);
   }
-  const underline = document.querySelector('.cta--ghost');
+  const underline = inScope.flatMap((root) => [...root.querySelectorAll('.cta--ghost')])[0];
   if (underline && getComputedStyle(underline, '::after').transform !== 'none') bad.push('the link underline is still hidden');
   const scraps = document.querySelectorAll('#agents .ghost, #agents .swatch').length;
   if (scraps) bad.push(`${scraps} temporary nodes left in the overlay`);
   return bad;
 };
 
-/** Where every build target sits in the layout, ignoring transforms and translate. */
+/** Where every hero build target sits in the layout, ignoring transforms and translate. */
 export const layout = () =>
-  [...document.querySelectorAll('[data-b]:not([data-b="frame"])')].map((el) => {
+  [...document.querySelectorAll('.nav-wrap [data-b]:not([data-b="frame"]), .hero [data-b]:not([data-b="frame"])')].map((el) => {
     let x = 0;
     let y = 0;
     // Summed up the chain: a translated ancestor becomes an offset parent.
@@ -66,10 +78,13 @@ export const layout = () =>
     return `${el.dataset.b} ${x},${y} ${el.offsetWidth}x${el.offsetHeight}`;
   });
 
-/** Build targets poking out of the sides. `body` clips overflow, so look at the boxes. */
-export const clipped = () =>
-  [...document.querySelectorAll('[data-b], .nav, .nav__menu')]
-    .filter((el) => el.getClientRects().length)
+/**
+ * Build targets poking out of the sides. `body` clips overflow, so look at the
+ * boxes. Things inside a scroller (the diagram, the marquee) are meant to.
+ */
+export const clipped = (scope = 'hero') =>
+  [...document.querySelectorAll(scope === 'hero' ? '.nav-wrap [data-b], .hero [data-b], .nav, .nav__menu' : '[data-b], .nav, .nav__menu')]
+    .filter((el) => el.getClientRects().length && !el.closest('.arch__scroll, .marquee') && !el.matches('.marquee'))
     .map((el) => [el.dataset.b ?? el.className, el.getBoundingClientRect()])
     .filter(([, r]) => r.width && (r.left < -0.5 || r.right > document.documentElement.clientWidth + 0.5))
     .map(([name, r]) => `${name} ${Math.round(r.left)}…${Math.round(r.right)}`);

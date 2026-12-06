@@ -47,9 +47,35 @@ for (const [width, options] of Object.entries(WIDTHS)) {
   await untilWhole(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(900);
-  await page.screenshot({ path: `${SHOTS}full-${width}.png`, fullPage: true });
+  // A phone at 2x is taller than the GPU's texture limit and would come out tiled,
+  // so the full-page shot of a phone is taken at 1x.
+  if (options.deviceScaleFactor > 1) {
+    await context.close();
+    const flat = await browser.newContext({ ...options, deviceScaleFactor: 1 });
+    const again = await flat.newPage();
+    watch(again, problems, `${width} full page`);
+    await again.goto(`${server.url}/?debug`, { waitUntil: 'commit' });
+    await untilState(again, 'idle');
+    await readThrough(again);
+    // Give the lab terminal time to run, so its output is in the picture.
+    await again.evaluate(() => window.scrollTo(0, document.getElementById('lab').getBoundingClientRect().top + scrollY - 150));
+    await again.waitForTimeout(4500);
+    await again.waitForTimeout(1500);
+    await again.evaluate(() => window.scrollTo(0, 0));
+    await again.waitForTimeout(900);
+    await again.screenshot({ path: `${SHOTS}full-${width}.png`, fullPage: true });
+    await flat.close();
+  } else {
+    await page.screenshot({ path: `${SHOTS}full-${width}.png`, fullPage: true });
+    // Each section, finished, for review.
+    for (const id of ['about', 'flagships', 'architecture', 'lab', 'timeline', 'stack', 'contact']) {
+      await page.evaluate((n) => window.scrollTo(0, document.getElementById(n).getBoundingClientRect().top + scrollY - 70), id);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${SHOTS}section-${id}-${width}.png` });
+    }
+    await context.close();
+  }
   console.log(`${width}: build at 1s, 3s, 5s, built and full page`);
-  await context.close();
 }
 
 for (const [width, height] of OTHERS) {

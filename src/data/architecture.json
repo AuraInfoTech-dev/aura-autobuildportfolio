@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 330,
+  "box": { "w": 148, "h": 62 },
+  "nodes": [
+    { "id": "planner", "label": "Planner", "x": 24, "y": 134, "text": "Breaks a goal into tasks, and replans when one fails.", "meta": "fan-out 3 · replans on failure" },
+    { "id": "worker-a", "label": "Worker A", "x": 244, "y": 30, "text": "Takes a task, works in its own sandbox, returns a diff.", "meta": "sandboxed · 1 task at a time" },
+    { "id": "worker-b", "label": "Worker B", "x": 244, "y": 134, "text": "Same role as A. Workers never share state, only results.", "meta": "sandboxed · 1 task at a time" },
+    { "id": "worker-c", "label": "Worker C", "x": 244, "y": 238, "text": "Spare capacity: picks up whatever the others leave.", "meta": "sandboxed · 1 task at a time" },
+    { "id": "tools", "label": "Tools", "x": 464, "y": 134, "text": "The only way out of a sandbox: files, shell, network, each behind a permission.", "meta": "12 tools · every call logged" },
+    { "id": "memory", "label": "Memory", "x": 684, "y": 134, "text": "What the swarm has learned: results, failures and the reasons for both.", "meta": "append-only · replayable" },
+    { "id": "evaluator", "label": "Evaluator", "x": 794, "y": 238, "text": "Runs the checks and decides what ships. A failing check goes back to the planner.", "meta": "41 checks · blocks on red" }
+  ],
+  "edges": [
+    ["planner", "worker-a"],
+    ["planner", "worker-b"],
+    ["planner", "worker-c"],
+    ["worker-a", "tools"],
+    ["worker-b", "tools"],
+    ["worker-c", "tools"],
+    ["tools", "memory"],
+    ["memory", "evaluator"],
+    ["evaluator", "planner"]
+  ]
+}

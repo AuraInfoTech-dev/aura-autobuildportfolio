@@ -3,8 +3,9 @@
 Template 06 of 10. A portfolio for **Noor Haddad**, a fictional systems architect
 and autonomous-agent engineer. On the first visit, five "agents" (multiplayer
 cursors) build the hero in front of you in about seven and a half seconds, then
-stay on the page and idle. Vite, vanilla JavaScript, `motion` and `lenis`. No
-framework, no WebGL.
+stay on the page and idle. Each section below it is then built the first time you
+scroll to it, by one or two of the agents, in under a second and a half. Vite,
+vanilla JavaScript, `motion` and `lenis`. No framework, no WebGL.
 
 ## Run it
 
@@ -19,8 +20,8 @@ npm run preview          # http://localhost:4406
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Unit tests: runner, steps, scripts against the page, typing |
-| `npm run check` | The built site in a real browser (run `npm run build` first). Suites: `hero controls fallbacks phone sizes loading` |
+| `npm test` | Unit tests: runner, steps, scripts and section scripts against the page, typing, data |
+| `npm run check` | The built site in a real browser (run `npm run build` first). Suites: `hero controls fallbacks phone sizes loading sections entry static`; name some to run only those |
 | `npm run check:steps` | Each step type on its own, on `harness/steps.html` |
 | `npm run shots` | Screenshots into `screenshots/` |
 | `npm run lighthouse` | Lighthouse desktop and mobile |
@@ -64,6 +65,43 @@ the HTML, in its final position, readable without JavaScript.
 
 All times come from one clock that only advances with animation frames, so a
 hidden tab pauses the show.
+
+## The sections and their mini-builds
+
+The page after the hero is seven sections, each a "frame" with a small label
+showing its live size. Content is in `src/data/*.json` (flagships, timeline,
+stack, architecture) or in `index.html`, and is turned into markup at build time
+(`src/effects/render.js`), so all of it reads without JavaScript.
+
+| Section | What is in it | Mini-build (who, what) |
+| --- | --- | --- |
+| About | Pull quote, bio, facts | scout types the quote; pixel drags out the facts and recolours the availability pill |
+| Flagships | Six rows; hovering one shows a generated diagram of that system | lint types the heading; forge drags out the list |
+| Architecture | Seven parts as an SVG graph, packets travelling the edges, tooltip on hover or focus, the legend doubles as the text version | scout pops in the parts; router draws the connections |
+| Lab | A terminal that types the command and streams a run, "Run again" | lint drags out the terminal and types the command |
+| Timeline | 2016 to 2026; the line fills as you scroll | scout types the heading; pixel pops in the first dot |
+| Stack | Chips by group, plus a marquee | pixel types the heading; forge drags out the grid and nudges the marquee |
+| Contact | Outlined "LET'S BUILD", copyable address, a form that checks itself and sends nothing | pixel draws the headline; router pops in the address and drags out the form |
+| Footer | Toronto clock, "Built by N agents in X.Xs", back to top | none |
+
+Mini-builds are scripts in `src/agents/sections.js`, in the same step format as
+the hero's. Each entry names its `scope` (the section), the `trigger` (the element
+whose arrival starts it) and its steps. The rules:
+
+- **A section is its own unbuilt scope.** While it waits it carries `is-unbuilt`
+  and `is-armed` itself (the hero uses `<html>`), so the page opened part-way
+  down never hides what is in view.
+- **First time only.** A section plays once, when its trigger is in the upper
+  86% of the screen. One plays at a time, and only after the hero is built or skipped. One
+  the visitor scrolls past is simply finished: no show for an empty room.
+- **At most 1.5 s, one or two agents.** A phone has three agents; a script that
+  names one that is absent is moved onto one that is free (`fit()`).
+- **Focus finishes it.** Tabbing into something a section has not built yet builds
+  that section at once. A nav link is not that: it scrolls there and you get the
+  show.
+- **Each effect is its own chunk** (`src/effects/*.js`, each 0.3 to 3 kB), loaded
+  when its section nears the screen. Under reduced motion, or with agents gone,
+  every section shows its finished state.
 
 ## Script format
 
@@ -114,7 +152,9 @@ that can deadlock.
 
 | To change | Edit |
 | --- | --- |
-| Name, copy, links, cards, stats | `index.html` |
+| Name, copy, links, cards, stats, section text | `index.html` |
+| Flagships, timeline, stack, architecture | `src/data/*.json` (diagrams are drawn from each project's `seed` and node names) |
+| Section mini-builds | `src/agents/sections.js`; then `npm test && npm run build && npm run check -- sections` |
 | The giant word | `WORD` in `scripts/gen-wordmark.mjs`, then `npm run wordmark` |
 | Portrait | Replace `public/img/portrait-{420,840}.webp` (transparent, 21:26), or `npm run portrait` |
 | Colours, type | `src/styles/tokens.css`, `src/styles/fonts.css` (then `npm run fallback-fonts`) |
@@ -167,6 +207,25 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
   never done). The cost: if the script never loads at all, the phone menu button
   does nothing. A build that has not finished after 20 s of animation is
   completed.
+- **Sections build themselves, on arrival.** The hero's `is-unbuilt` lives on
+  `<html>` and covers only the nav and hero; each section scopes its own. A page
+  opened at `#contact` therefore shows it at once, and everything above it is
+  simply there.
+- **The timeline line is driven by the scroll position directly** (one
+  `scaleY`, throttled with `requestAnimationFrame`) rather than a library, so it
+  also works when Lenis is absent.
+- **Rows are `li tabindex=0`** so keyboard users get the diagram preview. It is
+  not a link: a row goes nowhere, because case studies would be invented.
+- **The architecture graph scrolls sideways on phones** (660 px minimum) rather
+  than shrinking its labels below readability; the legend below it carries the
+  same information as text.
+- **The contact form uses `method="dialog"`**: without JavaScript submitting it
+  can never put an address in a URL. With JavaScript it validates, thanks the
+  sender on the same footprint as the form, and sends nothing (it says so).
+- **The footer omits the time when the build was skipped**, rather than showing
+  a made-up one.
+- **Lab output is held back until the terminal has run once**, labelled `ready`
+  until then, so the "finished" label never sits over an empty screen.
 - **Reveals are native Web Animations** (with a spring curve from `motion`):
   cancelling one leaves nothing behind, which Skip relies on.
 - **Five preloaded fonts.** Inter 600 joined the list: without it the bold
@@ -178,25 +237,41 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
 
 | Check | Result |
 | --- | --- |
-| `npm test` | 28 of 28 pass |
+| `npm test` | 36 of 36 pass |
 | `npm run check:steps` | 77 of 77 pass |
-| `npm run check` | 119 of 119 pass, no browser console output |
-| Build, 1440 × 900 | 5 agents, 45 steps, 7.55 s; layout shift 0.00000 |
-| Build, 390 × 844 | 3 agents, 23 steps, 4.57 s; layout shift 0.00000 |
+| `npm run check` | 205 of 205 pass, no browser console output |
+| Hero build, 1440 × 900 | 5 agents, 45 steps, 7.5 s; layout shift 0.00000 |
+| Hero build, 390 × 844 | 3 agents, 23 steps, 4.6 s; layout shift 0.00000 |
+| Mini-builds, desktop | 738 to 1270 ms each, one or two agents (about 1200 ms, flagships 936, architecture 1170, lab 1171, timeline 738, stack 1270, contact 990) |
+| Scrolling through every section, desktop and phone | Layout shift 0.00000 |
 | Cold cache, throttled (4 Mbps, 120 ms); slow phone (1.6 Mbps, 300 ms) | Layout shift 0.00008; 0.00000 |
 | Script arriving after the 3 s failsafe, desktop and phone | Layout shift 0.00000 |
-| Lighthouse, desktop / mobile (before the sections existed) | Performance 100 / 99, Accessibility 100 / 100, Best Practices 100 / 100, SEO 100 / 100 |
-| Largest Contentful Paint | The portrait; under 0.2 s locally, 0.72 s throttled |
-| Finished build vs reduced motion and vs no JavaScript | 0.000% of pixels differ |
+| Page opened at `#contact` and `#timeline` | Section in view is there at once, layout shift 0.00000 |
+| Lighthouse desktop (whole page) | Performance 100, Accessibility 100, Best Practices 100, SEO 100; FCP 0.3 s, LCP 0.4 s, TBT 0 ms, CLS 0 |
+| Lighthouse mobile (whole page) | Performance 98, Accessibility 100, Best Practices 100, SEO 100; FCP 1.1 s, LCP 2.3 s, TBT 0 ms, CLS 0 |
+| Finished hero vs reduced motion and vs no JavaScript | 0.000% of pixels differ |
+
+Lighthouse 13.7 also reports an "Agentic Browsing" category (it looks for an
+`llms.txt` and an ARD manifest). It scores 50 and is not part of this brief; the
+site has neither.
 
 ## Known issues & TODO
 
-- The sections below the hero (About, Flagships, Architecture, Lab, Timeline,
-  Stack, Contact) are the next phase; the nav links have nowhere to go yet.
 - Only Chromium has been tested. Without the Highlight API (older browsers)
   typed text fades in instead; that path has not been run on a real old browser.
 - Between 721 and 1099 px wide, on short landscape screens, the cards and stats
   sit below the first screen and are built out of sight.
+- A visitor who jumps with a nav link straight past the hero (on a phone) sees
+  the numbers build later, when they scroll back up to them.
+- On the first run of the lab terminal the output is hidden until the terminal is
+  more than half on screen; a screenshot of the whole page taken before that
+  shows the command with an empty body. The text is in the page and reads fine
+  without JavaScript or with reduced motion.
+- If the script never loads at all, the phone menu button does nothing (see
+  Decisions).
+- Main-thread work on mobile is about 3.2 s in Lighthouse's throttled run, which
+  includes the agents' show. It does not block input (TBT 0 ms).
+- The form sends nothing. Wiring a real endpoint is the obvious next step.
 - `npm run portrait` has not been run against the live API (no key). Its cut-out
   step was tested on a synthetic image.
 - The halftone portrait is stylised; a generated or commissioned one would read

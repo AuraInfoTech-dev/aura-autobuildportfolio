@@ -1,0 +1,48 @@
+[
+  {
+    "year": 2016,
+    "title": "First job: call routing",
+    "text": "Junior systems engineer at a telephony company. Wrote its first deterministic load tester, and learned to distrust any graph that was only ever green."
+  },
+  {
+    "year": 2018,
+    "title": "Market data in Toronto",
+    "text": "Moved to low-latency infrastructure. Took one pipeline's 99th-percentile latency from 900 microseconds to 120."
+  },
+  {
+    "year": 2020,
+    "title": "A scheduler forty teams used",
+    "text": "Built an internal job scheduler with automatic retries. The first time software of mine fixed its own failure at night, and nobody noticed."
+  },
+  {
+    "year": 2021,
+    "title": "Independent",
+    "text": "Left to work alone. First language-model agent: it read logs and wrote the incident summary before the humans were online."
+  },
+  {
+    "year": 2022,
+    "title": "Tinsmith",
+    "text": "Founding engineer on a deploy pipeline that diagnoses a failed release and opens the fix itself."
+  },
+  {
+    "year": 2023,
+    "title": "Quorum",
+    "text": "Designed the voting board of small agents that gates risky actions. Cut the cost of review by two thirds."
+  },
+  {
+    "year": 2024,
+    "title": "Harbourlight in production",
+    "text": "Scheduler for 1,200 overnight jobs, with agents doing the triage. Zero missed mornings in the first year."
+  },
+  {
+    "year": 2025,
+    "title": "Relaylab, and an engine under 50 ms",
+    "text": "A five-agent swarm rebuilt a checkout in nine days. Same year: the deterministic event loop that makes agents replayable."
+  },
+  {
+    "year": 2026,
+    "title": "Autonomous Core 1.0",
+    "text": "The local-first runtime ships. Taking a small number of engagements for 2027.",
+    "now": true
+  }
+]

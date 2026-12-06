@@ -98,6 +98,13 @@ export function collectModes(...lists) {
   return modes;
 }
 
+/**
+ * Where "unbuilt" applies. <html> carries it for the nav and hero only; a section
+ * carries its own. Content further down a page opened part-way is never hidden by
+ * the hero's class.
+ */
+export const UNBUILT_SCOPE = ':is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt)';
+
 /** Every b('id') a script mentions, including ones it only points at. */
 export function referencedIds(...lists) {
   const ids = new Set();

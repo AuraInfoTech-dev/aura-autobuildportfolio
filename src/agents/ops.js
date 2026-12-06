@@ -356,14 +356,16 @@ export const ops = {
 
   async stroke(ctx, s) {
     const el = ctx.find(s.target);
-    const svg = el.querySelector('.wm-lines');
-    const paths = [...svg.querySelectorAll('path')];
+    // The wordmark (letters) or any group of paths marked .draw-lines (edges).
+    const lines = el.matches('.draw-lines') ? el : el.querySelector('.wm-lines');
+    const svg = lines.ownerSVGElement ?? lines;
+    const paths = [...lines.querySelectorAll('path')];
     const glow = el.querySelector('.wm-glow');
     const r = ctx.rect(svg);
     const box = svg.viewBox.baseVal;
     const toPage = (p) => ({ x: r.x + (p.x * r.w) / box.width, y: r.y + (p.y * r.h) / box.height, fixed: r.fixed });
     const lengths = paths.map((p) => p.getTotalLength());
-    ctx.log(`create ${describe(el)} · ${paths.length} glyphs`);
+    ctx.log(`create ${describe(el)} · ${paths.length} ${lines === el ? 'edges' : 'glyphs'}`);
     await glide(ctx, toPage(paths[0].getPointAtLength(0)), { duration: s.approach });
 
     for (const p of paths) {

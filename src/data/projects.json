@@ -1,0 +1,62 @@
+[
+  {
+    "id": "autonomous-core",
+    "title": "Autonomous Core",
+    "role": "Lead architect",
+    "year": 2026,
+    "summary": "Local-first agent runtime with multi-provider model routing. Zero cloud lock-in.",
+    "stack": ["Rust", "SQLite", "WASI", "gRPC"],
+    "nodes": ["Router", "Planner", "Sandbox", "Memory", "Models"],
+    "seed": 11
+  },
+  {
+    "id": "relaylab-takeover",
+    "title": "Relaylab Takeover",
+    "role": "Swarm lead",
+    "year": 2025,
+    "summary": "Agent swarm that rebuilt a retail platform's checkout in 9 days, with every change reviewed by another agent first.",
+    "stack": ["TypeScript", "Postgres", "NATS", "Playwright"],
+    "nodes": ["Planner", "Cart", "Pricing", "Payments", "Review", "Deploy"],
+    "seed": 23
+  },
+  {
+    "id": "sub-50ms-event-loops",
+    "title": "Sub-50ms Event Loops",
+    "role": "Engine author",
+    "year": 2025,
+    "summary": "Deterministic execution engine for real-time agents. Same inputs, same trace, every run.",
+    "stack": ["Rust", "io_uring", "FlatBuffers"],
+    "nodes": ["Ingest", "Clock", "Scheduler", "Agents", "Trace"],
+    "seed": 37
+  },
+  {
+    "id": "harbourlight",
+    "title": "Harbourlight",
+    "role": "Architect",
+    "year": 2024,
+    "summary": "Overnight scheduler for 1,200 data jobs. Agents triage the failures, so people wake up to a short list.",
+    "stack": ["Go", "Kafka", "ClickHouse", "Grafana"],
+    "nodes": ["Queue", "Triage", "Retry", "Runner", "Report"],
+    "seed": 41
+  },
+  {
+    "id": "quorum",
+    "title": "Quorum",
+    "role": "Principal engineer",
+    "year": 2023,
+    "summary": "A board of small, cheap agents that votes on every risky action before a large model is allowed to run it.",
+    "stack": ["Python", "Redis", "pgvector"],
+    "nodes": ["Proposal", "Voter A", "Voter B", "Voter C", "Gate"],
+    "seed": 53
+  },
+  {
+    "id": "tinsmith",
+    "title": "Tinsmith",
+    "role": "Founding engineer",
+    "year": 2022,
+    "summary": "Deploy pipeline that reads its own logs when a release fails and opens the fix as a pull request.",
+    "stack": ["TypeScript", "Deno", "SQLite"],
+    "nodes": ["Release", "Logs", "Diagnose", "Patch", "Review"],
+    "seed": 67
+  }
+]

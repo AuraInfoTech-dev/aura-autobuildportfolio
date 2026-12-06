@@ -62,7 +62,7 @@ const overlay = createOverlay();
 const log = [];
 const stage = createStage({ overlay, agents, onLog: (agent, text) => log.push(`${agent} → ${text}`) });
 stage.arm(Object.values(cases).flat());
-document.body.classList.add('is-armed');
+document.querySelector('.bench').classList.add('is-armed');
 frame.update(({ delta }) => stage.tick(delta), true);
 
 let current = null;

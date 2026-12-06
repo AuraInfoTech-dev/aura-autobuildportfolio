@@ -4,8 +4,10 @@
 
 import { createConsole } from './console.js';
 import { createIdle } from './idle.js';
+import { createMini } from './mini.js';
 import { createOverlay } from './overlay.js';
 import { agents, buildScript, compactCast, deferred } from './script.js';
+import { sectionScripts } from './sections.js';
 import { createStage } from './stage.js';
 import { collectModes, modesOf } from './steps.js';
 import { supportsHighlight } from './typer.js';
@@ -41,6 +43,15 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
   const log = (who, what, options) => panel.log(who, what, agents[who]?.color, options);
   const stage = createStage({ overlay, agents, onLog: (who, what) => log(who, what) });
   const idle = createIdle({ stage, overlay, log, roster });
+  // The sections below the hero build themselves as they scroll into view.
+  const minis = createMini({
+    stage,
+    scripts: sectionScripts(),
+    roster,
+    log,
+    blocked: () => parts.some((p) => p.handle && !p.done),
+    onSettled: () => pumpParts(),
+  });
 
   let state = 'boot';
   let generation = 0; // bumped by every replay and skip, so stale callbacks stand down
@@ -53,7 +64,8 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
   const heroScript = () => buildScript({ compact });
   const laterParts = () => deferred({ compact });
   const everything = () => [...heroScript(), ...laterParts().flatMap((p) => p.steps)];
-  const targets = () => [...document.querySelectorAll('[data-build]')];
+  // The hero's own targets: sections keep theirs (see mini.js).
+  const targets = () => [...document.querySelectorAll('.nav-wrap [data-build], .hero [data-build]')];
 
   function reveal(el, modes = modesOn(el)) {
     for (const mode of modes) stage.finishMode(el, mode);
@@ -103,7 +115,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
   }
 
   function pumpParts() {
-    if (state !== 'idle' || parts.some((p) => p.handle && !p.done)) return;
+    if (state !== 'idle' || minis.running || parts.some((p) => p.handle && !p.done)) return;
     const part = parts.find((p) => p.queued && !p.done && !p.handle);
     if (!part) return;
     if (document.querySelector(part.trigger).getBoundingClientRect().bottom < 0) {
@@ -118,6 +130,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
       if (result !== 'done' || mine !== generation) return;
       part.done = true;
       pumpParts();
+      minis.pump();
       unlockWhenDone();
     });
   }
@@ -142,6 +155,8 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
   /* --------------------------------------------------------------- lifecycle */
 
   function run() {
+    // Sections get their turn only now, once it is known where the page opened.
+    minis.arm();
     state = 'building';
     ops = 0;
     panel.setBuilding(true);
@@ -172,6 +187,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
     panel.settle();
     idle.start();
     pumpParts();
+    minis.ready();
     unlockWhenDone();
     for (const fn of subscribers) fn(stats);
   }
@@ -181,6 +197,8 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
    * or it was skipped before it began. `remember` records that for next time.
    */
   function showBuilt(reason, { remember = false } = {}) {
+    // A first visit: the sections below still get their turn, from wherever the page is.
+    const fresh = root.classList.contains('is-unbuilt');
     generation += 1;
     state = 'idle';
     dropParts();
@@ -196,6 +214,8 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
     panel.status(past ? summary(past) : `${roster().length} agents standing by`);
     log('system', reason);
     panel.settle(1600);
+    if (fresh) minis.arm();
+    minis.ready();
     setTimeout(() => state === 'idle' && idle.start(), 500);
     for (const fn of subscribers) if (stats) fn(stats);
   }
@@ -254,6 +274,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
     const mine = (generation += 1);
     state = 'boot';
     idle.stop();
+    minis.ready(false);
     dropParts();
     build?.cancel();
     stage.reset();
@@ -275,7 +296,9 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
   /* ------------------------------------------------------------------ inputs */
 
   const onKey = (e) => {
-    if (e.key === 'Escape' && !e.defaultPrevented && (state === 'building' || state === 'boot')) skip();
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (state === 'building' || state === 'boot') skip();
+    else minis.finishRunning();
   };
   // Tabbing onto something that is not there yet: finish the page for them.
   const pending = (el) => modesOn(el).some((m) => !el.classList.contains(`b-${m}`));
@@ -296,11 +319,13 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
       if (state === 'static') return;
       idle.tick(dt);
       stage.tick(dt);
+      minis.tick();
       if (state === 'building' && build.run.time > SCRIPT_LIMIT) skip();
     },
     /** Phone ↔ desktop mid-show: just finish. */
     layoutChanged() {
       overlay.bump();
+      minis.finishRunning();
       if (state === 'building' || state === 'boot') skip();
       for (const part of parts) finishPart(part);
       if (state !== 'idle') return;
@@ -317,6 +342,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
     stillness() {
       skip();
       for (const part of parts) finishPart(part);
+      minis.destroy();
       idle.destroy();
       stage.destroy();
       overlay.destroy();
@@ -328,6 +354,8 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
       subscribers.add(fn);
       if (stats) fn(stats);
     },
+    /** Have an agent type an element's text again (the lab's "Run again"). */
+    retype: (target, agent) => (state === 'idle' ? minis.retype(target, agent) : Promise.resolve('busy')),
     /** For the check scripts (?debug). */
     debug: {
       get state() {
@@ -348,6 +376,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
       get log() {
         return panel.lines;
       },
+      minis,
       skip: () => skip(),
       replay: () => replay(),
       stage,

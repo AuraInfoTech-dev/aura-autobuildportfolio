@@ -1,18 +1,22 @@
 /* ------------------------------------------------------------------ unbuilt
-   Elements are visible by default. Only while an ancestor carries .is-unbuilt
-   (added by JavaScript) are unfinished modes hidden. Every rule here changes
-   paint, opacity or transform only, so building never shifts layout. */
+   Elements are visible by default. Only while their scope carries .is-unbuilt
+   (added by JavaScript) are unfinished modes hidden. The scope is <html> for the
+   nav and the hero, and the section itself for a section, so opening the page
+   part-way down never hides what is in view. Every rule here changes paint,
+   opacity or transform only, so building never shifts layout. */
 
-.is-unbuilt [data-build~='create']:not(.b-create),
-.is-unbuilt [data-build~='dup']:not(.b-dup),
-.is-unbuilt [data-build~='count']:not(.b-count) {
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='create']:not(.b-create),
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='dup']:not(.b-dup),
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='count']:not(.b-count) {
   opacity: 0;
 }
 
 /* Text waiting to be typed: invisible until the typer registers its highlight
    (.is-armed), which then hides exactly the part not yet typed. */
-.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type),
-.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type) * {
+html.is-unbuilt:not(.is-armed) :is(.nav-wrap, .hero) [data-build~='type']:not(.b-type),
+html.is-unbuilt:not(.is-armed) :is(.nav-wrap, .hero) [data-build~='type']:not(.b-type) *,
+.frame.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type),
+.frame.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type) * {
   color: transparent !important;
 }
 
@@ -23,15 +27,18 @@
 }
 
 /* Without the Highlight API a whole element fades in instead. */
-.no-highlight.is-unbuilt [data-build~='type']:not(.b-type) {
+.no-highlight :is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='type']:not(.b-type),
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt).no-highlight [data-build~='type']:not(.b-type) {
   opacity: 0;
 }
 
-.is-unbuilt [data-build~='stroke']:not(.b-stroke) .wm-lines path {
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='stroke']:not(.b-stroke) .wm-lines path,
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) .draw-lines[data-build~='stroke']:not(.b-stroke) path {
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
 }
-.is-unbuilt [data-build~='stroke']:not(.b-stroke) .wm-glow {
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) .draw-lines[data-build~='stroke']:not(.b-stroke) polygon,
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='stroke']:not(.b-stroke) .wm-glow {
   opacity: 0;
 }
 
@@ -39,7 +46,7 @@
 [data-wipe] {
   display: none;
 }
-.is-unbuilt [data-build~='fill']:not(.b-fill) > [data-wipe] {
+:is(html.is-unbuilt .nav-wrap, html.is-unbuilt .hero, .frame.is-unbuilt) [data-build~='fill']:not(.b-fill) > [data-wipe] {
   display: block;
 }
 

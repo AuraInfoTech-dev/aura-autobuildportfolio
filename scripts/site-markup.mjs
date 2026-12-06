@@ -7,19 +7,28 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { allHeroSteps } from '../src/agents/script.js';
-import { collectModes, referencedIds, unbuiltRules } from '../src/agents/steps.js';
+import { allSectionSteps } from '../src/agents/sections.js';
+import { UNBUILT_SCOPE, collectModes, referencedIds, unbuiltRules } from '../src/agents/steps.js';
+import { architectureMarkup, projectsMarkup, stackMarkup, timelineMarkup } from '../src/effects/render.js';
 import { wordmarkMarkup } from '../src/effects/wordmark.js';
 
 const data = (name) => JSON.parse(readFileSync(fileURLToPath(new URL(`../src/${name}`, import.meta.url)), 'utf8'));
 
+/** The hero's steps and every section's: everything an agent can build. */
+export const allSteps = () => [...allHeroSteps(), ...allSectionSteps()];
+
 export const blocks = {
   wordmark: () => wordmarkMarkup(data('assets/wordmark.json')),
+  projects: () => projectsMarkup(data('data/projects.json')),
+  timeline: () => timelineMarkup(data('data/timeline.json')),
+  stack: () => stackMarkup(data('data/stack.json')),
+  architecture: () => architectureMarkup(data('data/architecture.json')),
   // The "before" colours and offsets of recolor and nudge steps.
-  'unbuilt-style': () => `<style>${unbuiltRules(allHeroSteps(), '.is-unbuilt')}</style>`,
+  'unbuilt-style': () => `<style>${unbuiltRules(allSteps(), UNBUILT_SCOPE)}</style>`,
 };
 
 /** Add data-build="modes" next to every data-b="id" the script will reveal. */
-export function stamp(html, steps = allHeroSteps()) {
+export function stamp(html, steps = allSteps()) {
   const modes = collectModes(steps);
   const found = new Map();
   const mark = (match, id) => {

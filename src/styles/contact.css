@@ -1,0 +1,238 @@
+/* Contact: the outlined headline, the copyable address, the form, the toast. */
+
+.giant {
+  margin-top: 40px;
+  /* As wide as the column, never wider: the text is about 4.2 em long. */
+  font: 400 min(calc((100vw - 2 * var(--pad)) / 4.3), 360px) / 0.95 var(--font-display);
+  letter-spacing: 0.006em;
+  white-space: nowrap;
+}
+.giant a {
+  position: relative;
+  display: block;
+}
+.giant__line {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: clamp(1.5px, 0.2vw, 3px) #8c2326;
+}
+/* Red copy on top, wiped in from the bottom on hover. */
+.giant__fill {
+  position: absolute;
+  inset: 0;
+  color: var(--red);
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.6s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.giant a:hover .giant__fill,
+.giant a:focus-visible .giant__fill,
+.giant a:active .giant__fill {
+  clip-path: inset(0 0 0 0);
+}
+.giant a:focus-visible {
+  outline-offset: 6px;
+}
+
+.contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px calc(var(--gap) * 1.6);
+  align-items: start;
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.contact__lede {
+  max-width: 34ch;
+  font: italic 400 clamp(28px, 2.9vw, 42px) / 1.12 var(--font-serif);
+  text-wrap: balance;
+}
+.mailrow {
+  margin-top: 34px;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 100%;
+  padding: 15px 18px;
+  border: 1px solid #3a3a44;
+  border-radius: var(--radius);
+  background: var(--panel);
+  font: 600 clamp(14px, 1.5vw, 18px) / 1.2 var(--font-mono);
+  text-align: left;
+  transition: border-color 0.2s;
+}
+.mail:hover {
+  border-color: var(--red);
+}
+.mail__hint {
+  min-width: 6ch;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+}
+.mail.is-copied .mail__hint {
+  color: var(--ok);
+}
+
+.socials {
+  display: grid;
+  margin: 36px 0 0;
+}
+.socials > div {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+.socials dt {
+  color: var(--muted);
+  font: 400 12px/1.8 var(--font-mono);
+}
+.socials dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+}
+
+/* ------------------------------------------------------------------- form */
+
+.form {
+  position: relative;
+  display: grid;
+  gap: 16px;
+}
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-soft);
+  font: 400 12px/1 var(--font-mono);
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #34343c;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font-body);
+  transition: border-color 0.2s;
+}
+.field textarea {
+  min-height: 136px;
+  resize: vertical;
+}
+.field input:hover,
+.field textarea:hover {
+  border-color: #4a4a55;
+}
+.field [aria-invalid='true'] {
+  border-color: var(--red);
+}
+/* A slot for the message, so showing it moves nothing. */
+.field__err {
+  min-height: 1.5em;
+  margin-top: 6px;
+  color: #ff8b8d;
+  font: 400 12.5px/1.5 var(--font-mono);
+}
+.form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+.form__foot .cta--primary {
+  border: 0;
+}
+.form__note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The thank-you covers the form at exactly its size. */
+.form__done {
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.form.is-sent .form__done {
+  opacity: 1;
+  visibility: visible;
+}
+.form__done-title {
+  font: italic 400 clamp(28px, 3vw, 40px) / 1.1 var(--font-serif);
+}
+.form__done-text {
+  max-width: 40ch;
+  color: var(--text-soft);
+  line-height: 1.65;
+}
+.form__done .cta--ghost {
+  border: 0;
+  background: none;
+  padding-left: 0;
+}
+
+/* ------------------------------------------------------------------- toast */
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  z-index: 80;
+  padding: 11px 18px;
+  border: 1px solid #3a3a44;
+  border-radius: 999px;
+  background: var(--panel-2);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  font: 600 12.5px/1 var(--font-mono);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 12px;
+  transition:
+    opacity 0.2s,
+    translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.toast.is-on {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@media (max-width: 900px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .giant {
+    margin-top: 32px;
+  }
+  .toast {
+    bottom: 76px;
+  }
+  .mail {
+    gap: 12px;
+    padding: 13px 14px;
+  }
+  .socials > div {
+    grid-template-columns: 6.2em minmax(0, 1fr);
+  }
+}

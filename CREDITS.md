@@ -14,6 +14,14 @@ was, so the halftone fallback was used. `npm run portrait` (see README) can
 replace it with a generated one; if you do, change this table to say so: which
 model, that the person is fictional, and that Google adds a SynthID watermark.
 
+## Content
+
+Everything in the sections is invented: the six flagships, the nine timeline
+entries, the stack groups, the address, social handles and phone number
+(`+1 416 555 0148`, a number range reserved for fiction). The flagship diagrams
+and the architecture graph are drawn by `src/effects/diagram.js` from each
+project's own seeded data; they are not taken from anywhere.
+
 ## Artwork made for this project
 
 | Item | Origin |

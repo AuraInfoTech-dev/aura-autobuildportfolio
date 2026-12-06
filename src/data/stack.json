@@ -1,0 +1,14 @@
+{
+  "groups": [
+    { "name": "Languages", "items": ["Rust", "TypeScript", "Python", "Go", "SQL"] },
+    { "name": "Runtimes", "items": ["Tokio", "Deno", "Node.js", "WASI", "io_uring"] },
+    { "name": "Data", "items": ["SQLite", "Postgres", "pgvector", "Redis", "ClickHouse"] },
+    { "name": "Messaging", "items": ["NATS", "Kafka", "gRPC", "FlatBuffers"] },
+    { "name": "Local models", "items": ["llama.cpp", "Ollama", "vLLM", "ONNX Runtime"] },
+    { "name": "Operations", "items": ["Linux", "Nix", "OpenTelemetry", "Prometheus", "Grafana"] }
+  ],
+  "marquee": [
+    "cargo", "serde", "tracing", "tonic", "axum", "sqlx", "zod", "vitest", "Playwright", "esbuild",
+    "tmux", "ripgrep", "jq", "perf", "flamegraph", "eBPF", "systemd", "Wireshark", "git", "just"
+  ]
+}

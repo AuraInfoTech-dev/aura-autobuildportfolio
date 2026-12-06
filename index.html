@@ -150,7 +150,168 @@
           </li>
         </ul>
       </section>
+
+      <section class="frame about" id="about" aria-labelledby="about-title">
+        <span class="frame__tag" aria-hidden="true"><b>about</b><i data-size></i></span>
+        <h2 class="frame__title" id="about-title" data-b="about-title">I build the part that keeps running.</h2>
+        <div class="about__grid">
+          <blockquote class="about__quote">
+            <p id="about-quote" data-b="about-quote">A good agent system is boring at three in the morning.</p>
+          </blockquote>
+          <div class="about__bio">
+            <p>
+              Noor Haddad is a systems architect in Toronto. For ten years the job has been the same: build software that keeps
+              working when nobody is watching. First it was call routing, then low-latency market data, and for the last five
+              years, autonomous agents.
+            </p>
+            <p>
+              Agent systems fail in the dull ways distributed systems always have: retries that pile up, state that drifts, a
+              check nobody reran. So the work is mostly runtimes, queues and evaluation harnesses, written from first principles
+              and small enough to read in an afternoon. A framework goes in only when it removes more code than it brings.
+            </p>
+          </div>
+          <dl class="about__facts" id="about-facts" data-b="about-facts">
+            <div><dt>Based in</dt><dd>Toronto, Canada</dd></div>
+            <div><dt>Availability</dt><dd><span class="pill" id="about-pill" data-b="about-pill">Select work in 2027</span></dd></div>
+            <div><dt>Focus</dt><dd>Agent runtimes, real-time execution, evaluation</dd></div>
+            <div><dt>Languages</dt><dd>English, Arabic, French</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="frame flagships" id="flagships" aria-labelledby="flag-title">
+        <span class="frame__tag" aria-hidden="true"><b>flagships</b><i data-size></i></span>
+        <div class="frame__head">
+          <h2 class="frame__title" id="flag-title" data-b="flag-title">Six systems, still running.</h2>
+          <p class="frame__lede">The ones I would put on the table first. Each row comes with a diagram of how the system fits together.</p>
+        </div>
+        <!-- build:projects -->
+      </section>
+
+      <section class="frame architecture" id="architecture" aria-labelledby="arch-title">
+        <span class="frame__tag" aria-hidden="true"><b>architecture</b><i data-size></i></span>
+        <div class="frame__head">
+          <h2 class="frame__title" id="arch-title" data-b="arch-title">Five parts, one loop.</h2>
+          <p class="frame__lede">
+            Every system above is a variation on this loop. A planner splits the work, workers do it in sandboxes, tools are the only
+            way out, memory records what happened, and an evaluator decides what ships. Point at a part to follow its connections.
+          </p>
+        </div>
+        <div class="arch" id="arch">
+          <!-- build:architecture -->
+        </div>
+      </section>
+
+      <section class="frame lab" id="lab" aria-labelledby="lab-title">
+        <span class="frame__tag" aria-hidden="true"><b>lab</b><i data-size></i></span>
+        <div class="lab__grid">
+          <div class="frame__head">
+            <h2 class="frame__title" id="lab-title" data-b="lab-title">Run a swarm.</h2>
+            <p class="frame__lede">
+              This is what one run looks like from the terminal: five agents, one task, a budget. The checks are real in the
+              systems this is modelled on. Here the output is scripted, so press Run again as often as you like.
+            </p>
+          </div>
+          <div class="term" id="lab-term" data-b="lab-term">
+            <div class="term__bar">
+              <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term__title">noor / swarm</span>
+              <span class="term__state" data-state aria-hidden="true">finished</span>
+              <button type="button" class="term__again" data-again>Run again</button>
+            </div>
+            <div class="term__body" tabindex="0" role="region" aria-label="Terminal output of a swarm run">
+              <p class="term__cmd"><span class="term__prompt" aria-hidden="true">$</span> <span id="lab-cmd" data-b="lab-cmd">noor run swarm --agents 5 --task checkout</span></p>
+              <p class="term__line"><span class="term__who">planner</span>split goal into 14 tasks, 3 in parallel</p>
+              <p class="term__line"><span class="term__who">router</span>triage on local-7b, diffs on large</p>
+              <p class="term__line"><span class="term__who">worker-1</span>cart.ts      patched    1.8 s</p>
+              <p class="term__line"><span class="term__who">worker-2</span>pricing.ts   patched    2.4 s</p>
+              <p class="term__line"><span class="term__who">worker-3</span>payments.ts  retrying   3.1 s</p>
+              <p class="term__line"><span class="term__who">eval</span>payments.ts  2 of 41 checks failed</p>
+              <p class="term__line"><span class="term__who">worker-3</span>payments.ts  patched    1.2 s</p>
+              <p class="term__line"><span class="term__who">eval</span>41 of 41 checks pass</p>
+              <p class="term__line term__line--done"><span class="term__who">done</span>14 tasks, 5 agents, 31.6 s, 0 manual edits</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="frame timeline" id="timeline" aria-labelledby="tl-title">
+        <span class="frame__tag" aria-hidden="true"><b>timeline</b><i data-size></i></span>
+        <h2 class="frame__title" id="tl-title" data-b="tl-title">Ten years, in order.</h2>
+        <!-- build:timeline -->
+      </section>
+
+      <section class="frame stack" id="stack" aria-labelledby="stack-title">
+        <span class="frame__tag" aria-hidden="true"><b>stack</b><i data-size></i></span>
+        <div class="frame__head">
+          <h2 class="frame__title" id="stack-title" data-b="stack-title">What it runs on.</h2>
+          <p class="frame__lede">Open source and boring on purpose. Nothing in this list is a vendor.</p>
+        </div>
+        <!-- build:stack -->
+      </section>
+
+      <section class="frame contact" id="contact" aria-labelledby="contact-title">
+        <span class="frame__tag" aria-hidden="true"><b>contact</b><i data-size></i></span>
+        <h2 class="giant" id="contact-title" data-b="contact-title">
+          <a href="#contact-name">
+            <span class="sr-only">Let's build. Go to the contact form.</span>
+            <span class="giant__line" aria-hidden="true">LET'S BUILD</span>
+            <span class="giant__fill" aria-hidden="true">LET'S BUILD</span>
+          </a>
+        </h2>
+        <div class="contact__grid">
+          <div class="contact__info">
+            <p class="contact__lede">Taking on a few engagements in 2027. If something has to keep running, tell me about it.</p>
+            <p class="mailrow" id="contact-mail" data-b="contact-mail">
+              <button type="button" class="mail" data-copy="noor@haddad.systems" aria-label="Copy email address noor@haddad.systems">
+                <span>noor@haddad.systems</span><span class="mail__hint" aria-hidden="true">Copy</span>
+              </button>
+            </p>
+            <dl class="socials">
+              <div><dt>Code</dt><dd>git.haddad.systems/noor</dd></div>
+              <div><dt>Notes</dt><dd>notes.haddad.systems</dd></div>
+              <div><dt>Fediverse</dt><dd>@noor@haddad.systems</dd></div>
+              <div><dt>Phone</dt><dd>+1 416 555 0148</dd></div>
+            </dl>
+          </div>
+          <form class="form" id="contact-form" data-b="contact-form" method="dialog" novalidate>
+            <div class="field">
+              <label for="contact-name">Your name</label>
+              <input id="contact-name" name="name" type="text" autocomplete="name" required aria-describedby="err-name" />
+              <p class="field__err" id="err-name"></p>
+            </div>
+            <div class="field">
+              <label for="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" />
+              <p class="field__err" id="err-email"></p>
+            </div>
+            <div class="field">
+              <label for="contact-message">What needs to keep running?</label>
+              <textarea id="contact-message" name="message" rows="5" required aria-describedby="err-message"></textarea>
+              <p class="field__err" id="err-message"></p>
+            </div>
+            <div class="form__foot">
+              <button type="submit" class="cta cta--primary">SEND MESSAGE</button>
+              <p class="form__note">Nothing is sent anywhere. This form only runs in your browser.</p>
+            </div>
+            <div class="form__done" aria-hidden="true">
+              <p class="form__done-title">Message ready, <span data-name>friend</span>.</p>
+              <p class="form__done-text">It stayed in this browser: there is no server behind this form. To reach Noor, copy the email address beside it.</p>
+              <button type="button" class="cta cta--ghost" data-reset tabindex="-1">WRITE ANOTHER</button>
+            </div>
+          </form>
+        </div>
+      </section>
     </main>
+
+    <footer class="foot">
+      <div class="foot__row">
+        <p class="foot__built" id="foot-built">Built by 5 agents</p>
+        <p class="foot__clock"><span>Toronto</span> <time id="clock"></time></p>
+        <a class="foot__top" href="#top">Back to top</a>
+      </div>
+      <p class="foot__fine">Noor Haddad is a fictional person. Every project, company and number on this site is invented.</p>
+    </footer>
 
     <aside class="console" id="console" aria-label="Build controls">
       <ol class="console__log" id="console-log" aria-hidden="true">
@@ -168,6 +329,7 @@
       </div>
     </aside>
     <p class="static-chip">built by 5 agents</p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
   </body>
 </html>
