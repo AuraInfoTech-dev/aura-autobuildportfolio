@@ -1,13 +1,13 @@
 # Credits
 
-Noor Haddad is a fictional person. The projects, companies, numbers and copy on
+Dakshan Sounthararasa is a fictional person. The projects, companies, numbers and copy on
 the site were invented for this template.
 
 ## Portrait
 
 | File | Origin |
 | --- | --- |
-| `public/img/portrait-840.webp`, `portrait-420.webp` | A procedural illustration of a fictional person. `scripts/halftone-art.js` raymarches a made-up bust (head, curls, black shirt) in Chromium and prints it as a halftone. No photograph, scan, real likeness or AI image model was used. |
+| `public/img/portrait-840.webp`, `portrait-420.webp` | A retro halftone portrait supplied by the site owner (`Retro Halftone Portrait on Red.png`, 1123 × 1401), cropped to 21:26 and resized to 420 × 520 and 840 × 1040. **Fill in its origin here** (who made it, with which tool or model, and whether the person is real or fictional). |
 
 The brief asked for an AI-generated portrait if a Gemini key was available. None
 was, so the halftone fallback was used. `npm run portrait` (see README) can

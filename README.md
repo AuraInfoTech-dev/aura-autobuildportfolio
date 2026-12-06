@@ -1,6 +1,6 @@
-# Noor Haddad: agentic build portfolio
+# Dakshan Sounthararasa: agentic build portfolio
 
-Template 06 of 10. A portfolio for **Noor Haddad**, a fictional systems architect
+Template 06 of 10. A portfolio for **Dakshan Sounthararasa**, a fictional systems architect
 and autonomous-agent engineer. On the first visit, five "agents" (multiplayer
 cursors) build the hero in front of you in about seven and a half seconds, then
 stay on the page and idle. Each section below it is then built the first time you
@@ -156,7 +156,7 @@ that can deadlock.
 | Flagships, timeline, stack, architecture | `src/data/*.json` (diagrams are drawn from each project's `seed` and node names) |
 | Section mini-builds | `src/agents/sections.js`; then `npm test && npm run build && npm run check -- sections` |
 | The giant word | `WORD` in `scripts/gen-wordmark.mjs`, then `npm run wordmark` |
-| Portrait | Replace `public/img/portrait-{420,840}.webp` (transparent, 21:26), or `npm run portrait` |
+| Portrait | Replace `public/img/portrait-{420,840}.webp` (21:26, 420 × 520 and 840 × 1040; the red background is part of the image, matched to `--red` `#e5383b`), or `npm run portrait` |
 | Colours, type | `src/styles/tokens.css`, `src/styles/fonts.css` (then `npm run fallback-fonts`) |
 | Agent names, colours, entry edges | `agents` in `src/agents/script.js` |
 | Who does what, and when | `src/agents/script.js`; then `npm test && npm run build && npm run check -- hero` |
@@ -178,8 +178,9 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
 
 - **The script is the single source of truth.** What starts hidden is derived
   from it, so re-choreographing never means editing CSS or adding attributes.
-- **Portrait: no key, so a halftone.** No `GEMINI_API_KEY` was available. The
-  portrait is a procedural illustration (see `CREDITS.md`).
+- **Portrait: a supplied retro halftone on red.** It replaced the procedural
+  halftone (2026-12-06); see `CREDITS.md`. The generator scripts
+  (`npm run halftone`) would overwrite it, so do not run them unless you want the old one back.
 - **The portrait loads under a cover.** The image is painted as soon as it
   arrives (so Largest Contentful Paint is early and honest) and only *appears*
   when an agent fills the frame.
@@ -280,5 +281,6 @@ site has neither.
 - The form sends nothing. Wiring a real endpoint is the obvious next step.
 - `npm run portrait` has not been run against the live API (no key). Its cut-out
   step was tested on a synthetic image.
-- The halftone portrait is stylised; a generated or commissioned one would read
-  as more of a person.
+- The portrait's origin is not yet recorded in `CREDITS.md`.
+- `public/img/Retro Halftone Portrait on Red.png` (2.3 MB) is still in `public/` and
+  would be copied into the build; move it out of `public/` or delete it.

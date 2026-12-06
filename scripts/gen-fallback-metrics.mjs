@@ -16,7 +16,7 @@ const web = (pkg, file) => fileURLToPath(new URL(`../node_modules/@fontsource/${
 
 // Rough English letter frequency, weighted towards what the page actually sets.
 const SAMPLE =
-  'Architecting 24/7 autonomous agent systems, multi-agent swarms and real-time execution engines, from first principles. No frameworks for the sake of it. SYSTEM ARCHITECT & AUTONOMOUS OPERATOR NOOR. About Flagships Lab Contact';
+  'Architecting 24/7 autonomous agent systems, multi-agent swarms and real-time execution engines, from first principles. No frameworks for the sake of it. SYSTEM ARCHITECT & AUTONOMOUS OPERATOR DAKKY. About Flagships Lab Contact';
 
 function averageWidth(f) {
   // charToGlyph skips shaping, which opentype.js cannot do for some of these fonts.

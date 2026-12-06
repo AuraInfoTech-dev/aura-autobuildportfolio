@@ -203,7 +203,7 @@ const SUITES = {
     await bare.page.waitForLoadState('load');
     await whole(bare.page, 'JavaScript off');
     const text = await bare.page.evaluate(() => document.querySelector('main').innerText);
-    for (const phrase of ['Hello, I', 'NOOR.', 'SYSTEM ARCHITECT', 'No frameworks', 'Relaylab Takeover', 'Sub-50ms', '478', 'UPTIME']) {
+    for (const phrase of ['Hello, I', 'DAKKY.', 'SYSTEM ARCHITECT', 'No frameworks', 'Relaylab Takeover', 'Sub-50ms', '478', 'UPTIME']) {
       report.ok(text.includes(phrase), `JavaScript off: reads "${phrase}"`);
     }
     report.ok((await bare.page.$eval('.console', (n) => getComputedStyle(n).display)) === 'none', 'JavaScript off: no console panel');
@@ -519,7 +519,7 @@ const SUITES = {
     await page.click('.mail');
     await page.waitForTimeout(250);
     const copied = await page.evaluate(async () => ({ toast: document.getElementById('toast').textContent, on: document.getElementById('toast').classList.contains('is-on'), clip: await navigator.clipboard.readText(), hint: document.querySelector('.mail__hint').textContent }));
-    report.ok(copied.on && copied.clip === 'noor@haddad.systems' && copied.hint === 'Copied' && /Copied noor@haddad.systems/.test(copied.toast), 'copying the address works and says so', copied);
+    report.ok(copied.on && copied.clip === 'dakky@dakky.example' && copied.hint === 'Copied' && /Copied dakky@dakky.example/.test(copied.toast), 'copying the address works and says so', copied);
     await page.click('.form [type=submit]');
     const flagged = await page.evaluate(() => ({ errors: ['name', 'email', 'message'].map((n) => document.getElementById(`err-${n}`).textContent.length > 0), focus: document.activeElement.id, invalid: document.querySelectorAll('.form [aria-invalid]').length }));
     report.ok(flagged.errors.every(Boolean) && flagged.focus === 'contact-name' && flagged.invalid === 3, 'an empty form names every problem and focuses the first', flagged);
@@ -655,7 +655,7 @@ const SUITES = {
     await bare.page.waitForLoadState('load');
     await whole(bare.page, 'JavaScript off, whole page', 'all');
     const text = await bare.page.evaluate(() => document.querySelector('main').innerText);
-    for (const phrase of ['I build the part that keeps running', 'boring at three in the morning', 'Autonomous Core', 'Quorum', 'Five parts, one loop', 'Planner', 'noor run swarm', 'split goal into 14 tasks', '2016', 'Autonomous Core 1.0', 'Rust', 'llama.cpp', 'noor@haddad.systems', 'Phone']) {
+    for (const phrase of ['I build the part that keeps running', 'boring at three in the morning', 'Autonomous Core', 'Quorum', 'Five parts, one loop', 'Planner', 'dakky run swarm', 'split goal into 14 tasks', '2016', 'Autonomous Core 1.0', 'Rust', 'llama.cpp', 'dakky@dakky.example', 'Phone']) {
       report.ok(text.includes(phrase), `JavaScript off: reads "${phrase}"`);
     }
     report.ok((await bare.page.evaluate(() => [...document.querySelectorAll('.row__diagram')].every((d) => d.querySelector('svg')))) === true, 'JavaScript off: every flagship carries its diagram');

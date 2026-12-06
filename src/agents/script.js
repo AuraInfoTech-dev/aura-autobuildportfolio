@@ -20,7 +20,7 @@ export const agents = {
 /** Phones get a shorter build with three of them. */
 export const compactCast = ['scout', 'forge', 'pixel'];
 
-/** The colour the NOOR block is before pixel paints it red. */
+/** The colour the DAKKY block is before pixel paints it red. */
 const BLANK_BLOCK = '#2e2e37';
 const RED = '#E5383B';
 
