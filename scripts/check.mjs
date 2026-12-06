@@ -291,6 +291,19 @@ const SUITES = {
     }
   },
 
+  async widths() {
+    report.section('The whole finished page at other widths (no sideways scroll)');
+    for (const [width, height] of [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1024, 768], [900, 800], [768, 1024], [390, 844], [360, 740], [320, 640]]) {
+      const { page, close } = await visit(`width ${width}`, { viewport: { width, height }, reducedMotion: 'reduce', isMobile: width < 720, hasTouch: width < 720 }, { path: '/' });
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(500);
+      const size = await page.evaluate(sizes);
+      const out = await page.evaluate(clipped, 'all');
+      report.ok(size.wide <= size.viewport && out.length === 0, `${width}: no sideways scroll, nothing clipped`, { size, out });
+      await close();
+    }
+  },
+
   async loading() {
     report.section('Cold cache on a slow connection');
     const slow = await visit('cold', DESKTOP, {
@@ -530,6 +543,12 @@ const SUITES = {
     const clock2 = await page.evaluate(() => document.getElementById('clock').textContent);
     report.ok(/^Built by 5 agents in \d+\.\ds$/.test(foot.built), `footer reads "${foot.built}"`, foot);
     report.ok(/^\d\d:\d\d:\d\d [A-Z]{2,4}$/.test(foot.clock) && clock2 !== foot.clock, `the Toronto clock ticks (${foot.clock})`, [foot.clock, clock2]);
+
+    await page.click('.foot__top');
+    await page.waitForFunction(() => scrollY < 2, null, { timeout: 4000 });
+    report.ok(true, '"Back to top" gets to the top');
+    const preview = await page.evaluate(() => ({ hidden: document.querySelector('.preview')?.getAttribute('aria-hidden'), position: getComputedStyle(document.querySelector('.preview')).position }));
+    report.ok(preview.hidden === 'true' && preview.position === 'fixed', 'the hover preview is hidden from screen readers and out of the flow', preview);
 
     report.section('Replay rebuilds the sections too');
     await page.evaluate(() => window.__noor.replay());

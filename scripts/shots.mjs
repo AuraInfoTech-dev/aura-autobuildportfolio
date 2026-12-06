@@ -92,6 +92,18 @@ for (const [width, height] of OTHERS) {
   await context.close();
 }
 
+// Whole finished pages at widths between the breakpoints (reduced motion = no waiting for agents).
+for (const [width, height] of [[1024, 768], [768, 1024], [1366, 768]]) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  watch(page, problems, `${width} full page`);
+  await page.goto(`${server.url}/`, { waitUntil: 'load' });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}full-${width}.png`, fullPage: true });
+  console.log(`${width}: full page`);
+  await context.close();
+}
+
 await browser.close();
 await server.close();
 if (problems.length) {

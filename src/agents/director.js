@@ -355,7 +355,7 @@ export function createDirector({ isCompact, lenis, consoleRoot, announcer }) {
       if (stats) fn(stats);
     },
     /** Have an agent type an element's text again (the lab's "Run again"). */
-    retype: (target, agent) => (state === 'idle' ? minis.retype(target, agent) : Promise.resolve('busy')),
+    retype: (target, agent) => (state === 'idle' && !minis.running ? minis.retype(target, agent) : Promise.resolve('busy')),
     /** For the check scripts (?debug). */
     debug: {
       get state() {

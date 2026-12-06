@@ -21,7 +21,7 @@ npm run preview          # http://localhost:4406
 | Command | What it does |
 | --- | --- |
 | `npm test` | Unit tests: runner, steps, scripts and section scripts against the page, typing, data |
-| `npm run check` | The built site in a real browser (run `npm run build` first). Suites: `hero controls fallbacks phone sizes loading sections entry static`; name some to run only those |
+| `npm run check` | The built site in a real browser (run `npm run build` first). Suites: `hero controls fallbacks phone sizes widths loading sections entry static`; name some to run only those |
 | `npm run check:steps` | Each step type on its own, on `harness/steps.html` |
 | `npm run shots` | Screenshots into `screenshots/` |
 | `npm run lighthouse` | Lighthouse desktop and mobile |
@@ -211,6 +211,12 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
   `<html>` and covers only the nav and hero; each section scopes its own. A page
   opened at `#contact` therefore shows it at once, and everything above it is
   simply there.
+- **Flagships: forge drags out the list instead of duplicating row 1.** The plan
+  said "duplicate row 1 down the list". A duplicate has to be retyped copy by copy
+  (as the hero's cards are), and six rows cannot be retyped inside the 1.5 s limit
+  on a section's build, so the rows are created in one go.
+- **Run again** only types when no section is being built and the chosen agent is
+  free; otherwise it just streams the output.
 - **The timeline line is driven by the scroll position directly** (one
   `scaleY`, throttled with `requestAnimationFrame`) rather than a library, so it
   also works when Lenis is absent.
@@ -239,7 +245,7 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
 | --- | --- |
 | `npm test` | 36 of 36 pass |
 | `npm run check:steps` | 77 of 77 pass |
-| `npm run check` | 205 of 205 pass, no browser console output |
+| `npm run check` | 217 of 217 pass, no browser console output (includes the whole finished page at ten widths from 1920 to 320: no sideways scroll) |
 | Hero build, 1440 × 900 | 5 agents, 45 steps, 7.5 s; layout shift 0.00000 |
 | Hero build, 390 × 844 | 3 agents, 23 steps, 4.6 s; layout shift 0.00000 |
 | Mini-builds, desktop | 738 to 1270 ms each, one or two agents (about 1200 ms, flagships 936, architecture 1170, lab 1171, timeline 738, stack 1270, contact 990) |
@@ -248,7 +254,7 @@ change it. `npm run portrait -- --from photo.png` runs only the cut-out.
 | Script arriving after the 3 s failsafe, desktop and phone | Layout shift 0.00000 |
 | Page opened at `#contact` and `#timeline` | Section in view is there at once, layout shift 0.00000 |
 | Lighthouse desktop (whole page) | Performance 100, Accessibility 100, Best Practices 100, SEO 100; FCP 0.3 s, LCP 0.4 s, TBT 0 ms, CLS 0 |
-| Lighthouse mobile (whole page) | Performance 98, Accessibility 100, Best Practices 100, SEO 100; FCP 1.1 s, LCP 2.3 s, TBT 0 ms, CLS 0 |
+| Lighthouse mobile (whole page) | Performance 98, Accessibility 100, Best Practices 100, SEO 100; FCP 1.2 s, LCP 2.3 s, TBT 30 ms, CLS 0 |
 | Finished hero vs reduced motion and vs no JavaScript | 0.000% of pixels differ |
 
 Lighthouse 13.7 also reports an "Agentic Browsing" category (it looks for an

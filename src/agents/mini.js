@@ -148,6 +148,7 @@ export function createMini({ stage, scripts, roster, log, blocked = () => false,
       const el = document.querySelector(target);
       if (!el) return Promise.resolve('missing');
       const [step] = fit([type(agent, target, { cps: 70, approach: 120 })], roster());
+      if (stage.isBusy(step.agent)) return Promise.resolve('busy'); // another show has this agent
       el.classList.remove('b-type');
       return stage.start([step]).done;
     },
