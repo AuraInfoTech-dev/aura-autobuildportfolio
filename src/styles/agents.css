@@ -1,0 +1,205 @@
+/* ------------------------------------------------------------------ unbuilt
+   Elements are visible by default. Only while an ancestor carries .is-unbuilt
+   (added by JavaScript) are unfinished modes hidden. Every rule here changes
+   paint, opacity or transform only, so building never shifts layout. */
+
+.is-unbuilt [data-build~='create']:not(.b-create),
+.is-unbuilt [data-build~='dup']:not(.b-dup),
+.is-unbuilt [data-build~='count']:not(.b-count) {
+  opacity: 0;
+}
+
+/* Text waiting to be typed: invisible until the typer registers its highlight
+   (.is-armed), which then hides exactly the part not yet typed. */
+.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type),
+.is-unbuilt:not(.is-armed) [data-build~='type']:not(.b-type) * {
+  color: transparent !important;
+}
+
+::highlight(unbuilt) {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-decoration-color: transparent;
+}
+
+/* Without the Highlight API a whole element fades in instead. */
+.no-highlight.is-unbuilt [data-build~='type']:not(.b-type) {
+  opacity: 0;
+}
+
+.is-unbuilt [data-build~='stroke']:not(.b-stroke) .wm-lines path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.is-unbuilt [data-build~='stroke']:not(.b-stroke) .wm-glow {
+  opacity: 0;
+}
+
+/* The empty image frame: the image is already painted underneath. */
+[data-wipe] {
+  display: none;
+}
+.is-unbuilt [data-build~='fill']:not(.b-fill) > [data-wipe] {
+  display: block;
+}
+
+/* While a box is being dragged out, only the box shows; contents fade in after. */
+.is-drawing > * {
+  opacity: 0 !important;
+}
+
+/* ---------------------------------------------------------------- the sheet */
+
+#agents {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: var(--z-agents);
+  contain: strict;
+}
+
+.cursor,
+.cursor-tag,
+.caret,
+.sel i,
+.ghost,
+.swatch {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cursor,
+.cursor-tag {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+.cursor.is-on,
+.cursor-tag.is-on {
+  opacity: 1;
+}
+#agents.is-quiet .cursor.is-on,
+#agents.is-quiet .cursor-tag.is-on {
+  opacity: 0.55;
+}
+
+.cursor {
+  z-index: 3;
+}
+.cursor svg {
+  display: block;
+  transform-origin: 1px 1px;
+  transition: scale 0.1s ease;
+}
+
+.cursor-tag {
+  z-index: 3;
+  padding: 3px 7px 4px;
+  border-radius: 2px 9px 9px 9px;
+  background: var(--c);
+  color: #0b0b0d;
+  font: 600 11px/1.1 var(--font-mono);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.sel {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.sel.is-on {
+  opacity: 1;
+}
+.sel i {
+  z-index: 2; /* above sliding copies */
+}
+.sel__e {
+  width: 1px;
+  height: 1px;
+  background: var(--sel);
+  transform-origin: 0 0;
+}
+.sel__h {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--sel);
+  background: #fff;
+}
+.sel__badge {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--sel);
+  color: #fff;
+  font: 600 10px/1.2 var(--font-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.caret {
+  opacity: 0;
+  z-index: 2;
+}
+.caret__stem,
+.caret__serif {
+  position: absolute;
+  top: 0;
+  background: var(--c);
+  transform-origin: 0 0;
+}
+.caret__stem {
+  left: 0;
+  width: 2px;
+  height: 1px;
+}
+.caret__serif {
+  left: -3px;
+  width: 8px;
+  height: 2px;
+}
+.caret.is-on {
+  opacity: 1;
+}
+.caret.is-blinking {
+  animation: caret-blink 0.8s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ghost {
+  box-sizing: border-box;
+  margin: 0;
+  z-index: 1;
+}
+.ghost--landed {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.ghost--landed [data-chip] {
+  border-color: transparent;
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+  font: 11px/1 var(--font-mono);
+  color: var(--text);
+  white-space: nowrap;
+  z-index: 2;
+}
+.swatch i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--c);
+}

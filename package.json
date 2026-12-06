@@ -1,0 +1,37 @@
+{
+  "name": "noor-haddad",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Noor Haddad: agentic build portfolio site template (fictional person). Template 06 of 10.",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "check:steps": "node scripts/check-steps.mjs",
+    "shots": "node scripts/shots.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "wordmark": "node scripts/gen-wordmark.mjs",
+    "halftone": "node scripts/gen-halftone.mjs",
+    "portrait": "node scripts/gen-portrait.mjs",
+    "fallback-fonts": "node scripts/gen-fallback-metrics.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "lenis": "^1.3.30",
+    "motion": "^15.0.1"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.0",
+    "playwright-core": "^1.65.2",
+    "vite": "^8.4.1"
+  }
+}

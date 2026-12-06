@@ -1,0 +1,43 @@
+/* Brand tokens. Rebrand here first. */
+:root {
+  --bg: #0b0b0d;
+  --panel: #121216;
+  --panel-2: #17171c;
+  --line: #26262c;
+  --text: #ededed;
+  --text-soft: #c4c4cc;
+  --muted: #8a8a93;
+  --red: #e5383b;
+  --red-dark: #7a1e1e;
+  --sel: #3b82f6;
+  --ok: #34d399;
+
+  /* Agent colours (also set in src/agents/script.js) */
+  --agent-pixel: #ff6b9a;
+  --agent-forge: #ffd43b;
+  --agent-scout: #22d3ee;
+  --agent-lint: #a78bfa;
+  --agent-router: #34d399;
+
+  --font-display: 'Anton', 'Anton Fallback', 'Nimbus Sans Narrow', sans-serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', Georgia, serif;
+  --font-body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
+
+  --pad: 32px;
+  --gap: 40px;
+  --radius: 4px;
+
+  --z-nav: 50;
+  --z-agents: 60;
+  --z-console: 70;
+
+  color-scheme: dark;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --pad: 16px;
+    --gap: 20px;
+  }
+}

@@ -1,0 +1,83 @@
+.bench {
+  display: grid;
+  grid-template-columns: repeat(3, 360px);
+  gap: 22px;
+  justify-content: center;
+  padding: 30px 20px 80px;
+}
+.bench section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 250px;
+  border: 1px solid #1d1d22;
+}
+.bench section[data-case='stroke'] {
+  grid-column: span 3;
+  height: 300px;
+}
+.fx-box {
+  padding: 28px 34px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.fx-wide {
+  width: 280px;
+}
+.fx-para {
+  width: 300px;
+  color: var(--text-soft);
+  font-size: 15px;
+}
+.fx-para strong {
+  color: #fff;
+}
+.fx-card {
+  width: 280px;
+}
+.fx-portrait.portrait {
+  position: relative;
+  left: auto;
+  width: 160px;
+  height: 198px;
+}
+.fx-cards {
+  display: grid;
+  gap: 8px;
+  width: 300px;
+}
+.fx-cards .card {
+  padding: 6px 12px 8px;
+}
+.fx-cards .card__copy {
+  line-height: 1.3;
+}
+.fx-name.intro__name {
+  display: inline-block;
+  font-size: 64px;
+}
+.fx-wordmark.wordmark {
+  width: 900px;
+}
+.fx-stats.stats {
+  width: auto;
+  border: 0;
+}
+.bench__bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: var(--panel);
+  z-index: 100;
+}
+.bench__bar button {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  font: 12px var(--font-mono);
+}

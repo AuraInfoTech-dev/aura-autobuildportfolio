@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Step harness</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/hero.css" />
+    <link rel="stylesheet" href="/src/styles/agents.css" />
+    <link rel="stylesheet" href="/harness/steps.css" />
+  </head>
+  <body class="is-unbuilt">
+    <main class="bench">
+      <section data-case="move">
+        <div class="fx-box" id="h-move" data-b="h-move">move target</div>
+      </section>
+      <section data-case="select">
+        <div class="fx-box fx-wide" id="h-select" data-b="h-select">select me, 4 handles and a badge</div>
+      </section>
+      <section data-case="type">
+        <p class="fx-para" id="h-type" data-b="h-type" data-build="type">
+          Architecting <strong>24/7 autonomous agent systems</strong>, multi-agent swarms and
+          <strong>real-time execution engines</strong>, from first principles.
+        </p>
+      </section>
+      <section data-case="create">
+        <div class="card fx-card" id="h-create" data-b="h-create" data-build="create">
+          <p class="card__tag">RUNTIME</p>
+          <h3 class="card__title">Created by dragging</h3>
+          <p class="card__copy">Contents fade in once the box is released.</p>
+        </div>
+      </section>
+      <section data-case="pop">
+        <div class="intro__tag fx-chip" id="h-pop" data-b="h-pop" data-build="create"><i class="intro__mark"></i>POPPED IN</div>
+      </section>
+      <section data-case="fill">
+        <figure class="portrait fx-portrait" id="h-fill" data-b="h-fill" data-build="fill">
+          <img id="h-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 26'%3E%3Ccircle cx='10.5' cy='10' r='5.5' fill='%23111'/%3E%3Cpath d='M2 26c1-8 16-8 17 0z' fill='%23111'/%3E%3C/svg%3E" width="210" height="260" alt="" />
+          <span class="portrait__red" data-wipe="2"></span>
+          <span class="portrait__cover" data-wipe="1"></span>
+          <span class="portrait__frame" data-wipe="1"></span>
+        </figure>
+      </section>
+      <section data-case="duplicate">
+        <div class="fx-cards">
+          <div class="card" id="h-card-1" data-b="h-card-1">
+            <p class="card__tag" data-part="tag" data-chip>RUNTIME</p>
+            <h3 class="card__title" data-part="title">Autonomous Core</h3>
+            <p class="card__copy" data-part="copy">The original card.</p>
+          </div>
+          <div class="card" id="h-card-2" data-b="h-card-2" data-build="dup">
+            <p class="card__tag" data-part="tag" data-chip data-b="h-card-2-tag" data-build="type">PRODUCTION</p>
+            <h3 class="card__title" data-part="title" data-b="h-card-2-title" data-build="type">Relaylab Takeover</h3>
+            <p class="card__copy" data-part="copy">Second card copy.</p>
+          </div>
+          <div class="card" id="h-card-3" data-b="h-card-3" data-build="dup">
+            <p class="card__tag" data-part="tag" data-chip>EXECUTION</p>
+            <h3 class="card__title" data-part="title">Event Loops</h3>
+            <p class="card__copy" data-part="copy">Third card copy.</p>
+          </div>
+        </div>
+      </section>
+      <section data-case="nudge">
+        <div class="intro__name fx-name" id="h-nudge" data-b="h-nudge" data-build="nudge">NUDGE</div>
+      </section>
+      <section data-case="recolor">
+        <div class="intro__name fx-name" id="h-recolor" data-b="h-recolor" data-build="recolor">RED</div>
+      </section>
+      <section data-case="stroke">
+        <div class="wordmark fx-wordmark" id="h-stroke" data-b="h-stroke" data-build="stroke"></div>
+      </section>
+      <section data-case="count">
+        <ul class="stats fx-stats">
+          <li id="h-count" data-b="h-count" data-build="count">
+            <span class="stat__num"><span class="stat__final" data-final aria-hidden="true">100%</span><span data-live>100%</span></span>
+            <span class="stat__label">UPTIME</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <div class="bench__bar" id="bar"></div>
+    <script type="module" src="/harness/steps.js"></script>
+  </body>
+</html>

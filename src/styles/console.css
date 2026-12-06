@@ -1,0 +1,207 @@
+/* The build console, bottom right. The bar never moves or changes size; the log
+   sits above it and only fades and slides, so nothing ever shifts. */
+
+.console {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-console);
+  width: 346px;
+  font: 10.5px/16px var(--font-mono);
+}
+
+.console__log {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 1px);
+  left: 0;
+  padding: 8px 11px 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px 9px 0 0;
+  background: rgb(18 18 22 / 0.97);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s;
+}
+.console:not(.is-open) .console__log {
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+}
+.console__log li {
+  height: 16px;
+  overflow: hidden;
+  color: var(--text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.console__log li b {
+  margin-right: 0.6em;
+  color: var(--c, var(--muted));
+  font-weight: 600;
+}
+.console__log li.is-quiet {
+  color: var(--muted);
+}
+
+.console__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.console.is-open .console__bar {
+  border-radius: 0 0 9px 9px;
+}
+
+.console__status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.console__status span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.console__status b {
+  margin-right: 0.6em;
+  color: var(--c);
+  font-weight: 600;
+}
+.console__led {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.console.is-building .console__led {
+  background: var(--red);
+  animation: caret-blink 0.7s steps(1) infinite;
+}
+
+.console__swap {
+  display: grid;
+}
+.console__btn {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #3a3a44;
+  border-radius: 5px;
+  background: transparent;
+  font: 600 10.5px/1 var(--font-mono);
+  white-space: nowrap;
+  transition: border-color 0.2s;
+}
+.console__btn:hover {
+  border-color: var(--text-soft);
+}
+.console__btn kbd {
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font: 400 9px/1 var(--font-mono);
+}
+.console.is-building [data-replay],
+.console:not(.is-building) [data-skip] {
+  visibility: hidden;
+}
+
+.console__toggle {
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+.console__toggle i {
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 1.5px 0 0 1.5px;
+  transform: translateY(2px) rotate(45deg);
+  transition: transform 0.25s;
+}
+.console__toggle[aria-expanded='true'] i {
+  transform: translateY(-2px) rotate(225deg);
+}
+
+.static-chip {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-console);
+  display: none;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-soft);
+  font: 11px/1 var(--font-mono);
+}
+.is-static .static-chip {
+  display: block;
+}
+.is-static .console,
+.is-stalled .console,
+.no-js .console {
+  display: none;
+}
+
+/* the link an idle agent is hovering */
+.agent-hover {
+  box-shadow: 0 2px 0 0 var(--agent);
+}
+
+/* Six rows, fewer on shorter screens, to leave the capability cards in view. */
+.console__log li:nth-child(-n + 2) {
+  display: none;
+}
+@media (max-height: 959px) {
+  .console__log li:nth-child(-n + 4) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .console {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: min(334px, calc(100vw - 20px));
+    font-size: 10px;
+  }
+  .console__bar {
+    gap: 6px;
+    padding-left: 10px;
+  }
+  .console__btn {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+  .console__btn kbd {
+    display: none;
+  }
+  .static-chip {
+    right: 10px;
+    bottom: 10px;
+  }
+}
